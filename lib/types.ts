@@ -91,6 +91,7 @@ export interface Branding {
   primaryColor: string; // #rrggbb
   accentColor: string; // #rrggbb
   logoHeight: number; // ارتفاع الشعار في الهيدر بالبكسل (32–64)
+  logoWidth: number; // أقصى عرض للشعار في الهيدر بالبكسل (60–260)
 }
 
 export interface Settings {
@@ -119,7 +120,7 @@ export function sortStandings(rows: StandingRow[]) {
 
 export const AD_POSITION_LABELS: Record<AdPosition, string> = {
   top_table: "أعلى الجدول (غير معروض حالياً)",
-  between_matches: "بين المباريات",
+  between_matches: "بين المباريات (غير معروض حالياً)",
   above_player: "فوق مشغل الفيديو",
   below_player: "أسفل مشغل الفيديو",
   page_bottom: "أسفل الصفحة",

@@ -1,7 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
-import type { AdSlot as Ad } from "@/lib/types";
+import { useEffect, useMemo, useState } from "react";
 import { dayKey, relativeDayKey } from "@/lib/time";
 import { DAY_OFFSET, DEFAULT_DAY_TABS, type DayKey, type DayTabsSettings } from "@/lib/dayTabs";
 import DayTabs from "./DayTabs";
@@ -9,17 +8,14 @@ import { useTimezone } from "./TimezoneProvider";
 import type { PublicMatch } from "./MatchCard";
 import LeagueGroup from "./LeagueGroup";
 import { leagueName, leaguePriority } from "@/lib/leagues";
-import HtmlEmbed from "./HtmlEmbed";
 
 const ORDER = { live: 0, upcoming: 1, finished: 2 } as const;
 
 export default function MatchList({
   initial,
-  ads,
   dayTabs = DEFAULT_DAY_TABS,
 }: {
   initial: PublicMatch[];
-  ads: Ad[];
   dayTabs?: DayTabsSettings;
 }) {
   const { tz } = useTimezone();
@@ -79,8 +75,6 @@ export default function MatchList({
       .sort((a, b) => Number(b.live) - Number(a.live) || a.priority - b.priority || a.first.localeCompare(b.first));
   }, [list]);
 
-  const betweenAds = ads.filter((a) => a.enabled && a.position === "between_matches" && a.code.trim());
-
   return (
     <section>
       <DayTabs settings={dayTabs} active={tab} onSelect={setTab} />
@@ -89,17 +83,9 @@ export default function MatchList({
         {list.length === 0 && (
           <div className="rounded-2xl bg-slate-100 p-10 text-center text-slate-500">لا توجد مباريات في هذا اليوم</div>
         )}
-        {groups.map((g, i) => (
-          <Fragment key={g.key}>
-            <LeagueGroup name={g.name} country={g.country} logo={g.logo} matches={g.matches} />
-            {/* إعلان بين المباريات: بعد كل بطولتين */}
-            {betweenAds.length > 0 && (i + 1) % 2 === 0 && i !== groups.length - 1 && (
-              <HtmlEmbed
-                html={betweenAds[Math.floor(i / 2) % betweenAds.length].code}
-                className="ad-box flex justify-center overflow-hidden"
-              />
-            )}
-          </Fragment>
+        {/* لا إعلانات بين الدوريات: القائمة متصلة بلا فواصل */}
+        {groups.map((g) => (
+          <LeagueGroup key={g.key} name={g.name} country={g.country} logo={g.logo} matches={g.matches} />
         ))}
       </div>
     </section>

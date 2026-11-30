@@ -144,9 +144,9 @@ export function buildSeed(): DB {
       {
         id: "ad2",
         name: "إعلان بين المباريات",
-        enabled: true,
+        enabled: false,
         position: "between_matches",
-        code: `<div style="background:#f0fdf4;border:2px dashed #4ade80;color:#166534;padding:14px;text-align:center;border-radius:12px;font-family:Cairo,Tahoma">مساحة إعلانية تجريبية (2) — بين المباريات</div>`,
+        code: "",
       },
       {
         id: "ad3",

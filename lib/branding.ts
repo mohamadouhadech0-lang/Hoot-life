@@ -7,7 +7,19 @@ export const DEFAULT_BRANDING: Branding = {
   primaryColor: "#29a9e1",
   accentColor: "#7b5cd6",
   logoHeight: 56,
+  logoWidth: 180,
 };
+
+export const LOGO_WIDTH_MIN = 60;
+export const LOGO_WIDTH_MAX = 260;
+
+/** Clamp a logo width to the allowed range; null when not a number. */
+export function clampLogoWidth(v: unknown): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return null;
+  return Math.max(LOGO_WIDTH_MIN, Math.min(LOGO_WIDTH_MAX, n));
+}
 
 export const LOGO_SIZE_MIN = 32;
 /** The header has a fixed height (64px phones / 76px desktop): the logo is capped at 64px (52px on phones). */
@@ -84,6 +96,7 @@ export function sanitizeBranding(input: unknown, base: Branding = DEFAULT_BRANDI
     primaryColor: primary || base.primaryColor,
     accentColor: accent || base.accentColor,
     logoHeight: clampLogoSize(b.logoHeight) ?? base.logoHeight ?? DEFAULT_BRANDING.logoHeight,
+    logoWidth: clampLogoWidth(b.logoWidth) ?? base.logoWidth ?? DEFAULT_BRANDING.logoWidth,
   };
 }
 

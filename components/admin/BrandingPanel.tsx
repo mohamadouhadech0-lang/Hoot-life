@@ -10,7 +10,10 @@ import {
   LOGO_SIZE_MAX,
   LOGO_SIZE_MIN,
   LOGO_SIZE_PRESETS,
+  LOGO_WIDTH_MAX,
+  LOGO_WIDTH_MIN,
   clampLogoSize,
+  clampLogoWidth,
   isValidLogo,
   normalizeHex,
   themeCss,
@@ -60,7 +63,70 @@ async function fileToLogo(file: File): Promise<string> {
   return out;
 }
 
-function LogoSizeField({ logo, siteName, value, onChange }: { logo: string; siteName: string; value: number; onChange: (v: number) => void }) {
+function LogoWidthField({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  return (
+    <div className="space-y-2">
+      <label htmlFor="logo-width" className="label mb-0">
+        ↔️ عرض الشعار في الهيدر (الحد الأقصى)
+      </label>
+      <div className="flex items-center gap-3">
+        <input
+          id="logo-width"
+          type="range"
+          dir="ltr"
+          min={LOGO_WIDTH_MIN}
+          max={LOGO_WIDTH_MAX}
+          step={1}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="h-2 flex-1 cursor-pointer accent-sky-brand"
+        />
+        <div className="flex shrink-0 items-center gap-1" dir="ltr">
+          <input
+            type="number"
+            aria-label="عرض الشعار بالبكسل"
+            min={LOGO_WIDTH_MIN}
+            max={LOGO_WIDTH_MAX}
+            className="input w-20 text-center"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              const n = Number(e.target.value);
+              if (e.target.value !== "" && n >= LOGO_WIDTH_MIN && n <= LOGO_WIDTH_MAX) onChange(Math.round(n));
+            }}
+            onBlur={() => {
+              const n = clampLogoWidth(text);
+              if (n !== null) onChange(n);
+              setText(String(n ?? value));
+            }}
+          />
+          <span className="text-xs text-slate-500">px</span>
+        </div>
+      </div>
+      <p className="text-xs text-slate-500">
+        من {LOGO_WIDTH_MIN} إلى {LOGO_WIDTH_MAX}px. يُعرض الشعار داخل هذا العرض والارتفاع مع الحفاظ على نسبته (object-contain)، وعلى الجوال لا يتجاوز 55% من عرض الشاشة.
+      </p>
+    </div>
+  );
+}
+
+function LogoSizeField({
+  logo,
+  siteName,
+  value,
+  width,
+  onChange,
+  onWidthChange,
+}: {
+  logo: string;
+  siteName: string;
+  value: number;
+  width: number;
+  onChange: (v: number) => void;
+  onWidthChange: (v: number) => void;
+}) {
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   const preset = LOGO_SIZE_PRESETS.find((p) => p.size === value);
@@ -120,15 +186,21 @@ function LogoSizeField({ logo, siteName, value, onChange }: { logo: string; site
           <span className="text-xs text-slate-500">px</span>
         </div>
       </div>
+      <LogoWidthField value={width} onChange={onWidthChange} />
       <div>
         <div className="mb-1 text-xs text-slate-500">معاينة الهيدر</div>
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+        <div className="flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
           <SiteLogo
             logo={logo}
             alt={siteName}
-            size={logo ? "w-auto max-w-full" : ""}
-            style={logo ? { height: value } : { height: value, width: value, fontSize: value * 0.5 }}
+            size="max-w-full"
+            style={
+              logo
+                ? { height: value, width: width, objectPosition: "right center" }
+                : { height: value, width: value, fontSize: value * 0.5 }
+            }
           />
+          <span className="shrink-0 rounded-lg border border-slate-200 px-2 py-1 text-[11px] text-slate-400">المنطقة الزمنية ▾</span>
         </div>
         <p className="mt-1 text-xs text-slate-500">
           من {LOGO_SIZE_MIN} إلى {LOGO_SIZE_MAX}px. ارتفاع الهيدر ثابت، لذلك لا يتجاوز الشعار 64px (و52px على الجوال).
@@ -188,7 +260,8 @@ export default function BrandingPanel({
     draft.logo !== saved.logo ||
     draft.primaryColor !== saved.primaryColor ||
     draft.accentColor !== saved.accentColor ||
-    draft.logoHeight !== saved.logoHeight;
+    draft.logoHeight !== saved.logoHeight ||
+    draft.logoWidth !== saved.logoWidth;
 
   // Live preview: apply the draft colors to this page; restore the saved theme when leaving the tab
   useEffect(() => {
@@ -289,7 +362,14 @@ export default function BrandingPanel({
           🗑️ حذف الشعار واستعادة الافتراضي
         </button>
 
-        <LogoSizeField logo={draft.logo} siteName={settings.siteName} value={draft.logoHeight} onChange={(v) => set({ logoHeight: v })} />
+        <LogoSizeField
+          logo={draft.logo}
+          siteName={settings.siteName}
+          value={draft.logoHeight}
+          width={draft.logoWidth}
+          onChange={(v) => set({ logoHeight: v })}
+          onWidthChange={(v) => set({ logoWidth: v })}
+        />
       </div>
 
       {/* Colors */}

@@ -18,11 +18,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} logoHeight={db.settings.branding.logoHeight} />
+      <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} logoHeight={db.settings.branding.logoHeight} logoWidth={db.settings.branding.logoWidth} />
       <main className="mx-auto max-w-4xl px-3 pb-10 pt-4">
         {/* Heading kept for screen readers / SEO only — the visual banner was removed */}
         <h1 className="sr-only">جدول المباريات</h1>
-        <MatchList initial={matches} ads={db.settings.ads.filter((a) => a.position === "between_matches")} dayTabs={db.settings.dayTabs} />
+        <MatchList initial={matches} dayTabs={db.settings.dayTabs} />
         <AdSlot ads={db.settings.ads} position="page_bottom" className="mt-8" />
       </main>
       <Footer siteName={db.settings.siteName} />
