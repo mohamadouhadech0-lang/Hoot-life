@@ -1,6 +1,7 @@
 import type { DB, Match, Settings } from "./types";
 import { DEFAULT_BRANDING } from "./branding";
 import { DEFAULT_DAY_TABS, sanitizeDayTabs } from "./dayTabs";
+import { DEFAULT_NEWS_API } from "./news";
 
 const H = 60 * 60 * 1000;
 
@@ -133,6 +134,7 @@ export function buildSeed(): DB {
       syncIntervalMinutes: 10,
       filter: "",
     },
+    newsApi: { ...DEFAULT_NEWS_API },
     ads: [
       {
         id: "ad1",
@@ -160,5 +162,5 @@ export function buildSeed(): DB {
     ],
   };
 
-  return { matches, settings, standings };
+  return { matches, news: [], settings, standings };
 }

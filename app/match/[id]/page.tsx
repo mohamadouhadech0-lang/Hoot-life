@@ -7,7 +7,10 @@ import Footer from "@/components/Footer";
 import AdSlot from "@/components/AdSlot";
 import MatchSummary from "@/components/MatchSummary";
 import Player from "@/components/Player";
-import MatchTabs, { type NewsItem } from "@/components/MatchTabs";
+import MatchNews, { type NewsCardItem } from "@/components/MatchNews";
+import { after } from "next/server";
+import { relatedNews } from "@/lib/news";
+import { maybeAutoSyncNews } from "@/lib/newsSync";
 
 export const dynamic = "force-dynamic";
 
@@ -41,20 +44,39 @@ export default async function MatchPage({ params }: Props) {
   // الحالة موحّدة مسبقاً (FT / AET / PEN ... تُحوَّل إلى finished عند المزامنة)
   const isFinished = match.status === "finished";
 
-  const standings = (match.competition && db.standings[match.competition]) || [];
+  // مزامنة أخبار الـ API في الخلفية (إن كانت مفعّلة وانتهت المدة)
+  after(maybeAutoSyncNews);
 
-  // أخبار أخرى منشورة من نفس البطولة (الأحدث أولاً)
-  const related: NewsItem[] = db.matches
+  // 1) الأخبار المرتبطة بالفريقين / البطولة / الأخبار العامة (يدوية أو من الـ API)
+  const newsItems: NewsCardItem[] = relatedNews(db.news, match, 8).map((a) => ({
+    key: a.id,
+    title: a.title,
+    summary: a.summary || stripHtml(a.content),
+    image: a.image,
+    source: a.source,
+    date: a.publishedAt,
+    // رابط المصدر إن وُجد، وإلا صفحة الخبر الداخلية إن كان له محتوى
+    href: a.url || (a.content.trim() ? `/news/${a.id}` : ""),
+    external: Boolean(a.url),
+  }));
+
+  // 2) تغطيات منشورة لمباريات أخرى من نفس البطولة
+  const coverageItems: NewsCardItem[] = db.matches
     .filter((m) => m.id !== match.id && m.competition && m.competition === match.competition && m.coverage.published && m.coverage.title)
     .sort((a, b) => (b.coverage.updatedAt || b.kickoff).localeCompare(a.coverage.updatedAt || a.kickoff))
     .slice(0, 4)
     .map((m) => ({
-      matchId: m.id,
+      key: `cov-${m.id}`,
       title: m.coverage.title,
-      excerpt: stripHtml(m.coverage.body),
-      updatedAt: m.coverage.updatedAt,
-      teams: `${m.home.name} × ${m.away.name}`,
+      summary: stripHtml(m.coverage.body),
+      image: "",
+      source: "",
+      date: m.coverage.updatedAt,
+      href: `/match/${m.id}`,
+      external: false,
+      tag: `${m.home.name} × ${m.away.name}`,
     }));
+  const items = [...newsItems, ...coverageItems];
 
   return (
     <>
@@ -96,7 +118,7 @@ export default async function MatchPage({ params }: Props) {
 
         <AdSlot ads={ads} position="below_player" />
 
-        <MatchTabs match={match} standings={standings} related={related} />
+        <MatchNews match={match} items={items} />
 
         <AdSlot ads={ads} position="page_bottom" />
       </main>

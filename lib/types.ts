@@ -94,16 +94,50 @@ export interface Branding {
   logoWidth: number; // أقصى عرض للشعار في الهيدر بالبكسل (60–260)
 }
 
+export type NewsProvider = "gnews" | "newsapi" | "custom";
+
+export interface NewsApiSettings {
+  enabled: boolean; // تفعيل جلب الأخبار من الـ API
+  provider: NewsProvider;
+  baseUrl: string;
+  apiKey: string;
+  query: string; // كلمات البحث
+  language: string; // ar / en ...
+  autoSync: boolean;
+  syncIntervalMinutes: number;
+  lastSync?: string;
+  lastSyncMessage?: string;
+}
+
+export interface NewsArticle {
+  id: string;
+  origin: "manual" | "api";
+  externalId?: string; // رابط الخبر الأصلي للأخبار المجلوبة (لمنع التكرار)
+  title: string;
+  summary: string; // ملخص نصي قصير
+  content: string; // HTML من المحرر (اختياري)
+  image: string; // رابط الصورة
+  url: string; // رابط المصدر الخارجي (اختياري)
+  source: string; // اسم المصدر
+  teams: string; // أسماء فرق مرتبطة مفصولة بفواصل
+  competition: string; // البطولة المرتبطة
+  publishedAt: string; // ISO
+  published: boolean;
+  locked?: boolean; // عدّله المدير → لا تكتب المزامنة فوقه
+}
+
 export interface Settings {
   siteName: string;
   branding: Branding;
   dayTabs: DayTabsSettings;
   api: ApiSettings;
+  newsApi: NewsApiSettings;
   ads: AdSlot[];
 }
 
 export interface DB {
   matches: Match[];
+  news: NewsArticle[];
   settings: Settings;
   standings: Record<string, StandingRow[]>; // مفتاحها اسم البطولة
 }

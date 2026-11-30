@@ -4,6 +4,7 @@ import path from "path";
 import { buildSeed } from "./seed";
 import { sanitizeBranding } from "./branding";
 import { sanitizeDayTabs } from "./dayTabs";
+import { sanitizeNewsApi } from "./news";
 import type { DB } from "./types";
 
 /**
@@ -40,7 +41,9 @@ function normalize(db: DB): DB {
     const ads = Array.isArray(db.settings.ads) ? db.settings.ads : [];
     db.settings.ads = seed.settings.ads.map((a, i) => ads[i] || a);
   }
+  db.settings.newsApi = sanitizeNewsApi(db.settings.newsApi);
   db.matches = Array.isArray(db.matches) ? db.matches : [];
+  db.news = Array.isArray(db.news) ? db.news : [];
   // Databases created before standings existed get the demo standings
   if (!db.standings || typeof db.standings !== "object") db.standings = seed.standings;
   return db;

@@ -5,6 +5,7 @@ import { safe } from "@/lib/http";
 import type { AdPosition, ApiProvider, Settings } from "@/lib/types";
 import { AD_POSITION_LABELS } from "@/lib/types";
 import { sanitizeDayTabs } from "@/lib/dayTabs";
+import { sanitizeNewsApi } from "@/lib/news";
 import { isValidLogo, normalizeHex, clampLogoSize, clampLogoWidth, DEFAULT_BRANDING, LOGO_MAX_LENGTH } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,10 @@ async function saveSettings(body: Partial<Settings>) {
         syncIntervalMinutes: Math.max(1, Math.min(1440, Number(a.syncIntervalMinutes) || 10)),
         filter: String(a.filter ?? ""),
       };
+    }
+    if (body.newsApi && typeof body.newsApi === "object") {
+      // lastSync / lastSyncMessage يحددها الخادم فقط
+      db.settings.newsApi = sanitizeNewsApi({ ...body.newsApi, lastSync: undefined, lastSyncMessage: undefined }, db.settings.newsApi);
     }
     if (Array.isArray(body.ads)) {
       db.settings.ads = db.settings.ads.map((old, i) => {
