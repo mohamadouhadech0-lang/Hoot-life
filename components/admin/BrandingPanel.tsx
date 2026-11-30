@@ -1,0 +1,272 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element */
+import { useEffect, useRef, useState } from "react";
+import type { Branding, Settings } from "@/lib/types";
+import { COLOR_PRESETS, DEFAULT_BRANDING, LOGO_MAX_LENGTH, isValidLogo, normalizeHex, themeCss, themeVars } from "@/lib/branding";
+import { api } from "./api";
+import type { Toast } from "./AdminApp";
+import SiteLogo from "../SiteLogo";
+
+const MAX_SIDE = 256; // uploaded logos are resized so the database row stays small
+const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/svg+xml";
+
+function readAsDataURL(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error("تعذّرت قراءة الملف"));
+    r.readAsDataURL(file);
+  });
+}
+
+/** Resize raster images to at most MAX_SIDE px (keeps transparency). SVGs are kept as-is. */
+async function fileToLogo(file: File): Promise<string> {
+  if (!ACCEPT.split(",").includes(file.type)) throw new Error("صيغة غير مدعومة — استخدم PNG أو JPG أو WEBP أو GIF أو SVG");
+  if (file.type === "image/svg+xml") {
+    const url = await readAsDataURL(file);
+    if (url.length > LOGO_MAX_LENGTH) throw new Error("ملف SVG كبير جداً");
+    return url;
+  }
+  const src = await readAsDataURL(file);
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(new Error("الملف ليس صورة صالحة"));
+    i.src = src;
+  });
+  const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * scale));
+  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
+  let out = canvas.toDataURL("image/png");
+  if (out.length > LOGO_MAX_LENGTH / 2) out = canvas.toDataURL("image/webp", 0.9);
+  if (out.length > LOGO_MAX_LENGTH) throw new Error("الصورة كبيرة جداً حتى بعد التصغير");
+  return out;
+}
+
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  return (
+    <div>
+      <label className="label">{label}</label>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          aria-label={label}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-10 w-14 cursor-pointer rounded-lg border border-slate-300 bg-white p-1"
+        />
+        <input
+          dir="ltr"
+          className="input font-mono"
+          value={text}
+          maxLength={7}
+          onChange={(e) => {
+            setText(e.target.value);
+            const hex = normalizeHex(e.target.value);
+            if (hex) onChange(hex);
+          }}
+          onBlur={() => setText(value)}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function BrandingPanel({
+  settings,
+  setSettings,
+  notify,
+}: {
+  settings: Settings;
+  setSettings: (s: Settings) => void;
+  notify: (t: Toast) => void;
+}) {
+  const saved = settings.branding;
+  const [draft, setDraft] = useState<Branding>(saved);
+  const [logoUrl, setLogoUrl] = useState(saved.logo.startsWith("data:") ? "" : saved.logo);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const dirty = draft.logo !== saved.logo || draft.primaryColor !== saved.primaryColor || draft.accentColor !== saved.accentColor;
+
+  // Live preview: apply the draft colors to this page; restore the saved theme when leaving the tab
+  useEffect(() => {
+    const root = document.documentElement;
+    const vars = themeVars(draft);
+    for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+    return () => {
+      for (const k of Object.keys(vars)) root.style.removeProperty(k);
+    };
+  }, [draft]);
+
+  const set = (patch: Partial<Branding>) => setDraft((d) => ({ ...d, ...patch }));
+
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      set({ logo: await fileToLogo(f) });
+      setLogoUrl("");
+    } catch (err: any) {
+      notify({ type: "err", text: err.message });
+    }
+  };
+
+  const applyUrl = () => {
+    const v = logoUrl.trim();
+    if (!isValidLogo(v)) {
+      notify({ type: "err", text: "رابط غير صالح: استخدم رابط https://… أو مساراً يبدأ بـ / (مثل ‎/logo.png)" });
+      return;
+    }
+    set({ logo: v });
+  };
+
+  const save = async (next: Branding = draft) => {
+    setBusy(true);
+    try {
+      const r = await api<{ settings: Settings }>("/api/admin/settings", "PUT", { branding: next });
+      setSettings(r.settings);
+      setDraft(r.settings.branding);
+      // keep the server-rendered theme tag in sync so the admin page matches the site after leaving this tab
+      const tag = document.getElementById("site-theme");
+      if (tag) tag.textContent = themeCss(r.settings.branding);
+      notify({ type: "ok", text: "تم حفظ الهوية والألوان ✓" });
+    } catch (e: any) {
+      notify({ type: "err", text: e.message });
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {/* Logo */}
+      <div className="card space-y-4">
+        <h2 className="text-lg font-extrabold">🖼️ شعار الموقع (Logo)</h2>
+        <div className="flex items-center gap-4 rounded-xl bg-slate-50 p-4">
+          <SiteLogo logo={draft.logo} size="h-16 w-16" />
+          <div className="text-sm">
+            <div className="font-bold">{draft.logo ? "شعار مخصص" : "الشعار الافتراضي ⚽"}</div>
+            <div className="text-xs text-slate-500">يظهر في الهيدر بجوار اسم الموقع وفي صفحة تسجيل الدخول</div>
+          </div>
+        </div>
+
+        <div>
+          <label className="label">رفع صورة الشعار (PNG / JPG / WEBP / GIF / SVG)</label>
+          <input ref={fileRef} type="file" accept={ACCEPT} className="hidden" onChange={onFile} />
+          <button type="button" className="btn-ghost w-full" onClick={() => fileRef.current?.click()}>
+            ⬆️ اختيار صورة من جهازك
+          </button>
+          <p className="mt-1 text-xs text-slate-500">تُصغَّر الصورة تلقائياً إلى {MAX_SIDE}px وتُحفظ في قاعدة البيانات.</p>
+        </div>
+
+        <div>
+          <label className="label">أو رابط / مسار صورة الشعار</label>
+          <div className="flex gap-2">
+            <input
+              dir="ltr"
+              className="input"
+              placeholder="https://example.com/logo.png أو /logo.png"
+              value={logoUrl}
+              onChange={(e) => setLogoUrl(e.target.value)}
+            />
+            <button type="button" className="btn-ghost shrink-0" onClick={applyUrl} disabled={!logoUrl.trim()}>
+              تطبيق
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="btn-danger w-full"
+          disabled={!draft.logo}
+          onClick={() => {
+            set({ logo: "" });
+            setLogoUrl("");
+          }}
+        >
+          🗑️ حذف الشعار واستعادة الافتراضي
+        </button>
+      </div>
+
+      {/* Colors */}
+      <div className="card space-y-4">
+        <h2 className="text-lg font-extrabold">🎨 ألوان الموقع (Theme)</h2>
+
+        <div>
+          <div className="label">ألوان جاهزة</div>
+          <div className="flex flex-wrap gap-2">
+            {COLOR_PRESETS.map((p) => {
+              const active = p.primary === draft.primaryColor && p.accent === draft.accentColor;
+              return (
+                <button
+                  key={p.name}
+                  type="button"
+                  title={p.name}
+                  aria-label={p.name}
+                  onClick={() => set({ primaryColor: p.primary, accentColor: p.accent })}
+                  className={`flex h-9 w-14 overflow-hidden rounded-lg ring-2 transition ${active ? "ring-slate-900" : "ring-slate-200 hover:ring-slate-400"}`}
+                >
+                  <span className="h-full w-1/2" style={{ background: p.primary }} />
+                  <span className="h-full w-1/2" style={{ background: p.accent }} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <ColorField label="اللون الأساسي (Primary)" value={draft.primaryColor} onChange={(v) => set({ primaryColor: v })} />
+          <ColorField label="اللون الثانوي / المساعد (Accent)" value={draft.accentColor} onChange={(v) => set({ accentColor: v })} />
+        </div>
+
+        <div>
+          <div className="label">معاينة مباشرة</div>
+          <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+            <div className="flex items-center gap-2 rounded-lg bg-white p-2 font-extrabold shadow-sm ring-1 ring-slate-100">
+              <SiteLogo logo={draft.logo} />
+              {settings.siteName}
+            </div>
+            <div className="rounded-xl bg-gradient-to-l from-sky-brand to-violet-brand p-3 text-center text-sm font-bold text-white">
+              لافتة بألوان الموقع
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <span className="btn-primary">زر أساسي</span>
+              <span className="btn bg-violet-brand text-white">زر ثانوي</span>
+              <span className="rounded-full bg-sky-brand/15 px-3 py-1 text-xs font-bold text-sky-dark">شارة</span>
+              <span className="text-sm font-bold text-sky-dark underline">رابط</span>
+            </div>
+          </div>
+          <p className="mt-1 text-xs text-slate-500">تُطبَّق الألوان على لوحة التحكم فوراً للمعاينة، وعلى الموقع بعد الحفظ.</p>
+        </div>
+
+        <button
+          type="button"
+          className="btn-ghost w-full"
+          onClick={() => set({ primaryColor: DEFAULT_BRANDING.primaryColor, accentColor: DEFAULT_BRANDING.accentColor })}
+        >
+          ↺ استعادة الألوان الافتراضية
+        </button>
+      </div>
+
+      <div className="card flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
+        <span className="text-sm text-slate-600">{dirty ? "⚠️ لديك تغييرات غير محفوظة" : "✓ كل التغييرات محفوظة"}</span>
+        <div className="flex gap-2">
+          <button type="button" className="btn-ghost" disabled={!dirty || busy} onClick={() => setDraft(saved)}>
+            تراجع
+          </button>
+          <button type="button" className="btn-primary" disabled={!dirty || busy} onClick={() => save()}>
+            {busy ? "جارِ الحفظ…" : "💾 حفظ الهوية والألوان"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

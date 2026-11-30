@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Default theme — overridden at runtime by the colors saved in the admin panel */
+:root {
+  --c-primary: 41 169 225;
+  --c-primary-dark: 35 144 191;
+  --c-accent: 123 92 214;
+}
+
 html {
   scroll-behavior: smooth;
 }

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useTimezone } from "./TimezoneProvider";
 import { TIMEZONES, gmtOffset } from "@/lib/time";
 import { ClockIcon } from "./Icons";
+import SiteLogo from "./SiteLogo";
 
-export default function TopBar({ siteName }: { siteName: string }) {
+export default function TopBar({ siteName, logo = "" }: { siteName: string; logo?: string }) {
   const { tz, mode, ready, setManual, setAuto } = useTimezone();
   const list = TIMEZONES.some((t) => t.tz === tz) ? TIMEZONES : [{ tz, label: tz }, ...TIMEZONES];
 
@@ -13,7 +14,7 @@ export default function TopBar({ siteName }: { siteName: string }) {
     <div className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-30">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-3 py-2">
         <Link href="/" className="flex items-center gap-2 text-lg font-extrabold text-slate-800">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-sky-brand text-white">⚽</span>
+          <SiteLogo logo={logo} />
           {siteName}
         </Link>
         <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-600">

@@ -3,6 +3,8 @@ import { Cairo } from "next/font/google";
 import "./globals.css";
 import { TimezoneProvider } from "@/components/TimezoneProvider";
 import ScrollTop from "@/components/ScrollTop";
+import { getSiteIdentity } from "@/lib/site";
+import { themeCss } from "@/lib/branding";
 
 const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap" });
 
@@ -11,15 +13,19 @@ export const metadata: Metadata = {
   description: "جدول مباريات اليوم والأمس والغد مع النتائج المباشرة والقنوات الناقلة والتغطية قبل المباراة.",
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#29a9e1",
-};
+export async function generateViewport(): Promise<Viewport> {
+  const { branding } = await getSiteIdentity();
+  return { width: "device-width", initialScale: 1, themeColor: branding.primaryColor };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { branding } = await getSiteIdentity();
   return (
     <html lang="ar" dir="rtl" className={cairo.variable}>
+      <head>
+        {/* Theme colors chosen in the admin panel (validated hex values only) */}
+        <style id="site-theme" dangerouslySetInnerHTML={{ __html: themeCss(branding) }} />
+      </head>
       <body className="min-h-screen font-sans">
         <TimezoneProvider>
           {children}

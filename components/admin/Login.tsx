@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import SiteLogo from "../SiteLogo";
 
-export default function Login({ onSuccess }: { onSuccess: () => void }) {
+export default function Login({ onSuccess, siteName = "", logo = "" }: { onSuccess: () => void; siteName?: string; logo?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -30,8 +31,13 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-sky-brand to-violet-brand p-4">
       <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
         <div className="mb-5 text-center">
-          <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-sky-brand text-2xl text-white">🔒</div>
+          {logo ? (
+            <SiteLogo logo={logo} size="h-16 w-16" className="mx-auto mb-3" />
+          ) : (
+            <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-sky-brand text-2xl text-white">🔒</div>
+          )}
           <h1 className="text-xl font-black">لوحة تحكم المدير</h1>
+          {siteName && <p className="mt-0.5 text-sm font-bold text-sky-dark">{siteName}</p>}
           <p className="mt-1 text-sm text-slate-500">الدخول مقصور على حساب المدير المعتمد فقط</p>
         </div>
 

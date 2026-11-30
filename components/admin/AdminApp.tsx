@@ -9,13 +9,16 @@ import MatchesPanel from "./MatchesPanel";
 import ApiPanel from "./ApiPanel";
 import AdsPanel from "./AdsPanel";
 import GeneralPanel from "./GeneralPanel";
+import BrandingPanel from "./BrandingPanel";
+import SiteLogo from "../SiteLogo";
 
-type Tab = "matches" | "api" | "ads" | "general";
+type Tab = "matches" | "api" | "ads" | "branding" | "general";
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: "matches", label: "إدارة المباريات", icon: "⚽" },
   { key: "api", label: "إعدادات API", icon: "🔌" },
   { key: "ads", label: "الإعلانات", icon: "📢" },
+  { key: "branding", label: "الهوية والألوان", icon: "🎨" },
   { key: "general", label: "عام", icon: "⚙️" },
 ];
 
@@ -26,7 +29,7 @@ export interface Toast {
 
 type Phase = "loading" | "login" | "error" | "ready";
 
-export default function AdminApp() {
+export default function AdminApp({ initialSiteName = "", initialLogo = "" }: { initialSiteName?: string; initialLogo?: string }) {
   // "loading" always ends in login / error / ready — every request has a timeout and every failure is caught
   const [phase, setPhase] = useState<Phase>("loading");
   const [loadError, setLoadError] = useState("");
@@ -98,7 +101,7 @@ export default function AdminApp() {
       </div>
     );
   }
-  if (phase === "login") return <Login onSuccess={load} />;
+  if (phase === "login") return <Login onSuccess={load} siteName={settings?.siteName || initialSiteName} logo={settings ? settings.branding.logo : initialLogo} />;
   if (phase === "error") {
     return (
       <div className="grid min-h-screen place-items-center bg-slate-100 p-4">
@@ -129,7 +132,7 @@ export default function AdminApp() {
       <header className="sticky top-0 z-30 bg-slate-900 text-white shadow">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-3">
           <div className="flex items-center gap-2 font-extrabold">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-sky-brand">⚽</span>
+            <SiteLogo logo={settings?.branding.logo} />
             لوحة التحكم
             <span className="hidden text-sm font-normal text-slate-400 sm:inline">— {settings?.siteName}</span>
           </div>
@@ -178,6 +181,7 @@ export default function AdminApp() {
           <ApiPanel settings={settings} setSettings={setSettings} notify={notify} reload={load} />
         )}
         {tab === "ads" && settings && <AdsPanel settings={settings} setSettings={setSettings} notify={notify} />}
+        {tab === "branding" && settings && <BrandingPanel settings={settings} setSettings={setSettings} notify={notify} />}
         {tab === "general" && settings && (
           <GeneralPanel settings={settings} setSettings={setSettings} notify={notify} storageMode={storageMode} reload={load} />
         )}

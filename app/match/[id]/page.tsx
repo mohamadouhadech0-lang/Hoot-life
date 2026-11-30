@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { readDB } from "@/lib/db";
+import { getDB } from "@/lib/site";
 import TopBar from "@/components/TopBar";
 import Footer from "@/components/Footer";
 import AdSlot from "@/components/AdSlot";
@@ -15,7 +15,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const db = await readDB();
+  const db = await getDB();
   const m = db.matches.find((x) => x.id === id);
   if (!m) return { title: "مباراة غير موجودة" };
   return {
@@ -34,7 +34,7 @@ const stripHtml = (html: string) =>
 
 export default async function MatchPage({ params }: Props) {
   const { id } = await params;
-  const db = await readDB();
+  const db = await getDB();
   const match = db.matches.find((m) => m.id === id);
   if (!match) notFound();
   const { ads } = db.settings;
@@ -56,7 +56,7 @@ export default async function MatchPage({ params }: Props) {
 
   return (
     <>
-      <TopBar siteName={db.settings.siteName} />
+      <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} />
       <main className="mx-auto max-w-4xl space-y-4 px-3 pb-10 pt-4 sm:space-y-5">
         <nav className="truncate text-sm text-slate-500">
           <Link href="/" className="font-bold text-sky-dark hover:underline">

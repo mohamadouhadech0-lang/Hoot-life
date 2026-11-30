@@ -6,9 +6,10 @@ export default {
     extend: {
       fontFamily: { sans: ["var(--font-cairo)", "Tahoma", "sans-serif"] },
       colors: {
-        sky: { brand: "#29a9e1", dark: "#1b8fc4" },
+        // Theme colors come from CSS variables set from the admin panel (lib/branding.ts)
+        sky: { brand: "rgb(var(--c-primary) / <alpha-value>)", dark: "rgb(var(--c-primary-dark) / <alpha-value>)" },
         coral: "#f0625f",
-        violet: { brand: "#7b5cd6" },
+        violet: { brand: "rgb(var(--c-accent) / <alpha-value>)" },
         maroon: "#7a1f2b",
       },
     },

@@ -82,8 +82,15 @@ export interface ApiSettings {
   lastSyncMessage?: string;
 }
 
+export interface Branding {
+  logo: string; // data URL مرفوع، أو رابط http(s)، أو مسار مثل /logo.png — فارغ = الشعار الافتراضي
+  primaryColor: string; // #rrggbb
+  accentColor: string; // #rrggbb
+}
+
 export interface Settings {
   siteName: string;
+  branding: Branding;
   api: ApiSettings;
   ads: AdSlot[];
 }
@@ -105,7 +112,7 @@ export function sortStandings(rows: StandingRow[]) {
 }
 
 export const AD_POSITION_LABELS: Record<AdPosition, string> = {
-  top_table: "أعلى الجدول",
+  top_table: "أعلى الجدول (غير معروض حالياً)",
   between_matches: "بين المباريات",
   above_player: "فوق مشغل الفيديو",
   below_player: "أسفل مشغل الفيديو",

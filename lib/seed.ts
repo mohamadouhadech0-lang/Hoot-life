@@ -1,4 +1,5 @@
 import type { DB, Match, Settings } from "./types";
+import { DEFAULT_BRANDING } from "./branding";
 
 const H = 60 * 60 * 1000;
 
@@ -121,6 +122,7 @@ export function buildSeed(): DB {
 
   const settings: Settings = {
     siteName: "هوت لايف",
+    branding: { ...DEFAULT_BRANDING },
     api: {
       provider: "api-football",
       baseUrl: "https://v3.football.api-sports.io",
