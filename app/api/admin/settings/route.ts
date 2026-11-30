@@ -1,0 +1,58 @@
+import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
+import { readDB, updateDB, storageMode } from "@/lib/db";
+import { safe } from "@/lib/http";
+import type { AdPosition, ApiProvider, Settings } from "@/lib/types";
+import { AD_POSITION_LABELS } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+const PROVIDERS: ApiProvider[] = ["api-football", "football-data", "custom"];
+
+export async function GET() {
+  const deny = await requireAdmin();
+  if (deny) return deny;
+  return safe(async () => {
+    const db = await readDB();
+    return NextResponse.json({ settings: db.settings, storageMode });
+  });
+}
+
+export async function PUT(req: Request) {
+  const deny = await requireAdmin();
+  if (deny) return deny;
+  const body = (await req.json().catch(() => ({}))) as Partial<Settings>;
+  return safe(() => saveSettings(body));
+}
+
+async function saveSettings(body: Partial<Settings>) {
+  const db = await updateDB((db) => {
+    if (typeof body.siteName === "string" && body.siteName.trim()) db.settings.siteName = body.siteName.trim().slice(0, 80);
+    if (body.api) {
+      const a = body.api;
+      db.settings.api = {
+        ...db.settings.api,
+        provider: PROVIDERS.includes(a.provider) ? a.provider : db.settings.api.provider,
+        baseUrl: String(a.baseUrl ?? "").trim(),
+        apiKey: String(a.apiKey ?? "").trim(),
+        autoSync: Boolean(a.autoSync),
+        syncIntervalMinutes: Math.max(1, Math.min(1440, Number(a.syncIntervalMinutes) || 10)),
+        filter: String(a.filter ?? ""),
+      };
+    }
+    if (Array.isArray(body.ads)) {
+      db.settings.ads = db.settings.ads.map((old, i) => {
+        const n = body.ads![i];
+        if (!n) return old;
+        return {
+          id: old.id,
+          name: String(n.name ?? old.name).slice(0, 80),
+          code: String(n.code ?? ""),
+          enabled: Boolean(n.enabled),
+          position: (n.position in AD_POSITION_LABELS ? n.position : old.position) as AdPosition,
+        };
+      });
+    }
+  });
+  return NextResponse.json({ settings: db.settings, storageMode });
+}
