@@ -38,6 +38,8 @@ export default async function MatchPage({ params }: Props) {
   const match = db.matches.find((m) => m.id === id);
   if (!match) notFound();
   const { ads } = db.settings;
+  // الحالة موحّدة مسبقاً (FT / AET / PEN ... تُحوَّل إلى finished عند المزامنة)
+  const isFinished = match.status === "finished";
 
   const standings = (match.competition && db.standings[match.competition]) || [];
 
@@ -72,13 +74,25 @@ export default async function MatchPage({ params }: Props) {
 
         <AdSlot ads={ads} position="above_player" />
 
-        <section className="card">
-          <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">
-            <span className="h-5 w-1.5 rounded-full bg-sky-brand" />
-            البث المباشر
-          </h2>
-          <Player servers={match.servers} live={match.status === "live"} />
-        </section>
+        {isFinished ? (
+          <section className="card flex items-center gap-3 py-4 text-slate-600">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-lg" aria-hidden>
+              🏁
+            </span>
+            <div>
+              <p className="font-extrabold text-slate-800">انتهت المباراة</p>
+              <p className="text-sm text-slate-500">البث المباشر غير متاح بعد نهاية المباراة.</p>
+            </div>
+          </section>
+        ) : (
+          <section className="card">
+            <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">
+              <span className="h-5 w-1.5 rounded-full bg-sky-brand" />
+              البث المباشر
+            </h2>
+            <Player servers={match.servers} live={match.status === "live"} />
+          </section>
+        )}
 
         <AdSlot ads={ads} position="below_player" />
 
