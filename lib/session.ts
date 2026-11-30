@@ -12,7 +12,9 @@ export function adminEmail() {
 }
 
 function secret() {
-  return process.env.ADMIN_SECRET || "hoot-life-dev-secret:" + (process.env.ADMIN_PASSWORD || "admin123");
+  // Prefer ADMIN_SECRET. Fallback is deterministic (Edge middleware and Node routes must agree) and
+  // derived from private values only — set ADMIN_SECRET in production.
+  return process.env.ADMIN_SECRET || `hoot-life:${adminEmail()}:${process.env.ADMIN_PASSWORD || ""}`;
 }
 
 const enc = new TextEncoder();
