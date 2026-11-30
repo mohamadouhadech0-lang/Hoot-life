@@ -56,7 +56,7 @@ export default async function MatchPage({ params }: Props) {
 
   return (
     <>
-      <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} />
+      <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} logoSize={db.settings.branding.logoSize} />
       <main className="mx-auto max-w-4xl space-y-4 px-3 pb-10 pt-4 sm:space-y-5">
         <nav className="truncate text-sm text-slate-500">
           <Link href="/" className="font-bold text-sky-dark hover:underline">

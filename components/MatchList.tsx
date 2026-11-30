@@ -4,7 +4,9 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import type { AdSlot as Ad } from "@/lib/types";
 import { dayKey, formatDate, relativeDayKey } from "@/lib/time";
 import { useTimezone } from "./TimezoneProvider";
-import MatchCard, { type PublicMatch } from "./MatchCard";
+import type { PublicMatch } from "./MatchCard";
+import LeagueGroup from "./LeagueGroup";
+import { leagueName, leaguePriority } from "@/lib/leagues";
 import HtmlEmbed from "./HtmlEmbed";
 import { CalendarIcon } from "./Icons";
 
@@ -49,6 +51,34 @@ export default function MatchList({ initial, ads }: { initial: PublicMatch[]; ad
     [matches, tz, targetKey]
   );
 
+  // تجميع المباريات حسب البطولة (البطولة + الدولة)، المباشرة أولاً ثم حسب أهمية الدوري ثم أقرب موعد
+  const groups = useMemo(() => {
+    const map = new Map<string, PublicMatch[]>();
+    for (const m of list) {
+      const key = `${m.competition.trim().toLowerCase()}|${m.country.trim().toLowerCase()}`;
+      const g = map.get(key);
+      if (g) g.push(m);
+      else map.set(key, [m]);
+    }
+    return [...map.entries()]
+      .map(([key, ms]) => {
+        const { competition, country } = ms[0];
+        const name = leagueName(competition, country);
+        return {
+          key,
+          name,
+          // لا داعي لإظهار الدولة إذا كان الاسم معرّباً (مثل «الدوري الإسباني»)
+          country: name === competition.trim() ? country.trim() : "",
+          logo: ms.find((m) => m.competitionLogo)?.competitionLogo,
+          matches: ms,
+          live: ms.some((m) => m.status === "live"),
+          priority: leaguePriority(competition, country),
+          first: ms.reduce((a, m) => (m.kickoff < a ? m.kickoff : a), ms[0].kickoff),
+        };
+      })
+      .sort((a, b) => Number(b.live) - Number(a.live) || a.priority - b.priority || a.first.localeCompare(b.first));
+  }, [list]);
+
   const betweenAds = ads.filter((a) => a.enabled && a.position === "between_matches" && a.code.trim());
 
   return (
@@ -85,13 +115,13 @@ export default function MatchList({ initial, ads }: { initial: PublicMatch[]; ad
         {list.length === 0 && (
           <div className="rounded-2xl bg-slate-100 p-10 text-center text-slate-500">لا توجد مباريات في هذا اليوم</div>
         )}
-        {list.map((m, i) => (
-          <Fragment key={m.id}>
-            <MatchCard match={m} />
-            {/* إعلان بين المباريات: بعد كل 3 مباريات */}
-            {betweenAds.length > 0 && (i + 1) % 3 === 0 && i !== list.length - 1 && (
+        {groups.map((g, i) => (
+          <Fragment key={g.key}>
+            <LeagueGroup name={g.name} country={g.country} logo={g.logo} matches={g.matches} />
+            {/* إعلان بين المباريات: بعد كل بطولتين */}
+            {betweenAds.length > 0 && (i + 1) % 2 === 0 && i !== groups.length - 1 && (
               <HtmlEmbed
-                html={betweenAds[Math.floor(i / 3) % betweenAds.length].code}
+                html={betweenAds[Math.floor(i / 2) % betweenAds.length].code}
                 className="ad-box flex justify-center overflow-hidden"
               />
             )}

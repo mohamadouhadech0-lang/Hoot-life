@@ -4,7 +4,7 @@ import { readDB, updateDB, storageMode } from "@/lib/db";
 import { safe } from "@/lib/http";
 import type { AdPosition, ApiProvider, Settings } from "@/lib/types";
 import { AD_POSITION_LABELS } from "@/lib/types";
-import { isValidLogo, normalizeHex, LOGO_MAX_LENGTH } from "@/lib/branding";
+import { isValidLogo, normalizeHex, clampLogoSize, DEFAULT_BRANDING, LOGO_MAX_LENGTH } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +37,8 @@ async function saveSettings(body: Partial<Settings>) {
     const primaryColor = normalizeHex(String(b.primaryColor ?? ""));
     const accentColor = normalizeHex(String(b.accentColor ?? ""));
     if (!primaryColor || !accentColor) return NextResponse.json({ error: "لون غير صالح: استخدم صيغة ‎#RRGGBB" }, { status: 400 });
-    branding = { logo, primaryColor, accentColor };
+    const logoSize = clampLogoSize(b.logoSize) ?? DEFAULT_BRANDING.logoSize;
+    branding = { logo, primaryColor, accentColor, logoSize };
   }
   const db = await updateDB((db) => {
     if (typeof body.siteName === "string" && body.siteName.trim()) db.settings.siteName = body.siteName.trim().slice(0, 80);

@@ -13,6 +13,8 @@ interface Normalized {
   country: string;
   competition: string;
   competitionId?: string;
+  competitionLogo?: string;
+  minute?: number | null;
   channel?: string;
 }
 
@@ -76,6 +78,8 @@ async function fetchApiFootball(cfg: ApiSettings): Promise<Normalized[]> {
         country: f.league.country || "",
         competition: f.league.name || "",
         competitionId: String(f.league.id),
+        competitionLogo: f.league.logo || "",
+        minute: f.fixture.status?.elapsed ?? null,
       });
     }
   }
@@ -100,6 +104,8 @@ async function fetchFootballData(cfg: ApiSettings): Promise<Normalized[]> {
     country: m.area?.name || "",
     competition: m.competition?.name || "",
     competitionId: String(m.competition?.id ?? m.competition?.code ?? ""),
+    competitionLogo: m.competition?.emblem || "",
+    minute: typeof m.minute === "number" ? m.minute : null,
   }));
 }
 
@@ -131,6 +137,8 @@ async function fetchCustom(cfg: ApiSettings): Promise<Normalized[]> {
     kickoff: new Date(m.kickoff ?? m.date ?? Date.now()).toISOString(),
     country: m.country || "",
     competition: m.competition || m.league || "",
+    competitionLogo: m.competitionLogo || m.leagueLogo || "",
+    minute: typeof m.minute === "number" ? m.minute : null,
     channel: m.channel || "",
   }));
 }
@@ -192,6 +200,8 @@ export async function syncMatches(): Promise<{ added: number; updated: number; t
           kickoff: n.kickoff,
           country: n.country || ex.country,
           competition: n.competition || ex.competition,
+          competitionLogo: n.competitionLogo || ex.competitionLogo || "",
+          minute: n.status === "live" ? (n.minute ?? null) : null,
           channel: ex.channel || n.channel || "",
         });
         updated++;
@@ -208,6 +218,8 @@ export async function syncMatches(): Promise<{ added: number; updated: number; t
           channel: n.channel || "",
           country: n.country,
           competition: n.competition,
+          competitionLogo: n.competitionLogo || "",
+          minute: n.status === "live" ? (n.minute ?? null) : null,
           servers: [],
           coverage: { title: "", body: "", homeLineup: "", awayLineup: "", published: false },
           source: "api",

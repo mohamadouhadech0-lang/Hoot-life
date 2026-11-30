@@ -48,6 +48,8 @@ export interface Match {
   channel: string;
   country: string;
   competition: string;
+  competitionLogo?: string; // شعار البطولة (من الـ API أو يدوياً)
+  minute?: number | null; // دقيقة المباراة الجارية (من الـ API إن توفرت)
   servers: StreamServer[];
   coverage: Coverage;
   source?: "manual" | "api";
@@ -86,6 +88,7 @@ export interface Branding {
   logo: string; // data URL مرفوع، أو رابط http(s)، أو مسار مثل /logo.png — فارغ = الشعار الافتراضي
   primaryColor: string; // #rrggbb
   accentColor: string; // #rrggbb
+  logoSize: number; // ارتفاع الشعار في الهيدر بالبكسل (24–140)
 }
 
 export interface Settings {

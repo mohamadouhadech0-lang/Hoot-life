@@ -3,7 +3,19 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
 import type { Branding, Settings } from "@/lib/types";
-import { COLOR_PRESETS, DEFAULT_BRANDING, LOGO_MAX_LENGTH, isValidLogo, normalizeHex, themeCss, themeVars } from "@/lib/branding";
+import {
+  COLOR_PRESETS,
+  DEFAULT_BRANDING,
+  LOGO_MAX_LENGTH,
+  LOGO_SIZE_MAX,
+  LOGO_SIZE_MIN,
+  LOGO_SIZE_PRESETS,
+  clampLogoSize,
+  isValidLogo,
+  normalizeHex,
+  themeCss,
+  themeVars,
+} from "@/lib/branding";
 import { api } from "./api";
 import type { Toast } from "./AdminApp";
 import SiteLogo from "../SiteLogo";
@@ -46,6 +58,84 @@ async function fileToLogo(file: File): Promise<string> {
   if (out.length > LOGO_MAX_LENGTH / 2) out = canvas.toDataURL("image/webp", 0.9);
   if (out.length > LOGO_MAX_LENGTH) throw new Error("الصورة كبيرة جداً حتى بعد التصغير");
   return out;
+}
+
+function LogoSizeField({ logo, siteName, value, onChange }: { logo: string; siteName: string; value: number; onChange: (v: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  const preset = LOGO_SIZE_PRESETS.find((p) => p.size === value);
+  return (
+    <div className="space-y-3 border-t border-slate-100 pt-4">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor="logo-size" className="label mb-0">
+          📏 حجم الشعار في الهيدر
+        </label>
+        <span className="rounded-full bg-sky-brand/10 px-2.5 py-0.5 text-xs font-bold text-sky-dark">{preset ? preset.name : "مخصص"}</span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {LOGO_SIZE_PRESETS.map((p) => (
+          <button
+            key={p.size}
+            type="button"
+            onClick={() => onChange(p.size)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold ring-1 transition ${
+              p.size === value ? "bg-sky-brand text-white ring-sky-brand" : "bg-white text-slate-600 ring-slate-200 hover:ring-slate-400"
+            }`}
+          >
+            {p.name} <span className="opacity-70">({p.size}px)</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-3">
+        <input
+          id="logo-size"
+          type="range"
+          min={LOGO_SIZE_MIN}
+          max={LOGO_SIZE_MAX}
+          step={1}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="h-2 flex-1 cursor-pointer accent-sky-brand"
+          dir="ltr"
+        />
+        <div className="flex shrink-0 items-center gap-1" dir="ltr">
+          <input
+            type="number"
+            aria-label="حجم الشعار بالبكسل"
+            min={LOGO_SIZE_MIN}
+            max={LOGO_SIZE_MAX}
+            className="input w-20 text-center"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              const n = Number(e.target.value);
+              if (e.target.value !== "" && n >= LOGO_SIZE_MIN && n <= LOGO_SIZE_MAX) onChange(Math.round(n));
+            }}
+            onBlur={() => {
+              const n = clampLogoSize(text);
+              if (n !== null) onChange(n);
+              setText(String(n ?? value));
+            }}
+          />
+          <span className="text-xs text-slate-500">px</span>
+        </div>
+      </div>
+      <div>
+        <div className="mb-1 text-xs text-slate-500">معاينة الهيدر</div>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+          <SiteLogo
+            logo={logo}
+            alt={siteName}
+            size={logo ? "w-auto max-w-full" : ""}
+            style={logo ? { height: value } : { height: value, width: value, fontSize: value * 0.5 }}
+          />
+        </div>
+        <p className="mt-1 text-xs text-slate-500">
+          من {LOGO_SIZE_MIN} إلى {LOGO_SIZE_MAX}px. على شاشات الجوال الصغيرة يُحدّ الارتفاع تلقائياً حتى لا يغطي الشعار الصفحة.
+        </p>
+      </div>
+    </div>
+  );
 }
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -94,7 +184,11 @@ export default function BrandingPanel({
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const dirty = draft.logo !== saved.logo || draft.primaryColor !== saved.primaryColor || draft.accentColor !== saved.accentColor;
+  const dirty =
+    draft.logo !== saved.logo ||
+    draft.primaryColor !== saved.primaryColor ||
+    draft.accentColor !== saved.accentColor ||
+    draft.logoSize !== saved.logoSize;
 
   // Live preview: apply the draft colors to this page; restore the saved theme when leaving the tab
   useEffect(() => {
@@ -154,7 +248,7 @@ export default function BrandingPanel({
           <SiteLogo logo={draft.logo} size="h-16 w-16" />
           <div className="text-sm">
             <div className="font-bold">{draft.logo ? "شعار مخصص" : "الشعار الافتراضي ⚽"}</div>
-            <div className="text-xs text-slate-500">يظهر في الهيدر بجوار اسم الموقع وفي صفحة تسجيل الدخول</div>
+            <div className="text-xs text-slate-500">يظهر في هيدر الموقع وفي صفحة تسجيل الدخول</div>
           </div>
         </div>
 
@@ -194,6 +288,8 @@ export default function BrandingPanel({
         >
           🗑️ حذف الشعار واستعادة الافتراضي
         </button>
+
+        <LogoSizeField logo={draft.logo} siteName={settings.siteName} value={draft.logoSize} onChange={(v) => set({ logoSize: v })} />
       </div>
 
       {/* Colors */}

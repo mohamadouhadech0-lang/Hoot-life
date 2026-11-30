@@ -45,6 +45,8 @@ export function sanitizeMatch(b: any): Match {
     channel: str(b.channel, 100),
     country: str(b.country, 100),
     competition: str(b.competition, 100),
+    competitionLogo: str(b.competitionLogo, 2000),
+    minute: score(b.minute),
     servers,
     coverage: {
       title: str(c.title, 200),

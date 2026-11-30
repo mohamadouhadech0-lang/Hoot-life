@@ -6,7 +6,25 @@ export const DEFAULT_BRANDING: Branding = {
   logo: "",
   primaryColor: "#29a9e1",
   accentColor: "#7b5cd6",
+  logoSize: 44,
 };
+
+export const LOGO_SIZE_MIN = 24;
+export const LOGO_SIZE_MAX = 140;
+export const LOGO_SIZE_PRESETS: { name: string; size: number }[] = [
+  { name: "صغير", size: 32 },
+  { name: "متوسط", size: 44 },
+  { name: "كبير", size: 64 },
+  { name: "كبير جداً", size: 96 },
+];
+
+/** Clamp a logo height to the allowed range; null when not a number. */
+export function clampLogoSize(v: unknown): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return null;
+  return Math.max(LOGO_SIZE_MIN, Math.min(LOGO_SIZE_MAX, n));
+}
 
 export const COLOR_PRESETS: { name: string; primary: string; accent: string }[] = [
   { name: "السماوي (الافتراضي)", primary: "#29a9e1", accent: "#7b5cd6" },
@@ -64,6 +82,7 @@ export function sanitizeBranding(input: unknown, base: Branding = DEFAULT_BRANDI
     logo: isValidLogo(logo) ? logo : base.logo,
     primaryColor: primary || base.primaryColor,
     accentColor: accent || base.accentColor,
+    logoSize: clampLogoSize(b.logoSize) ?? base.logoSize ?? DEFAULT_BRANDING.logoSize,
   };
 }
 

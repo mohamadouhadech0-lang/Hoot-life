@@ -18,7 +18,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} />
+      <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} logoSize={db.settings.branding.logoSize} />
       <main className="mx-auto max-w-4xl px-3 pb-10 pt-4">
         {/* Heading kept for screen readers / SEO only — the visual banner was removed */}
         <h1 className="sr-only">جدول المباريات</h1>

@@ -171,6 +171,16 @@ export default function MatchEditor({
                   <input className="input" value={m.competition} onChange={(e) => set("competition", e.target.value)} />
                 </div>
               </div>
+              <div>
+                <label className="label">شعار البطولة (رابط صورة — اختياري)</label>
+                <input
+                  dir="ltr"
+                  className="input"
+                  placeholder="https://…/league.png"
+                  value={m.competitionLogo || ""}
+                  onChange={(e) => set("competitionLogo", e.target.value)}
+                />
+              </div>
 
               {m.source === "api" && (
                 <label className="flex items-center gap-2 rounded-xl bg-sky-50 p-3 text-sm">
