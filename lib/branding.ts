@@ -6,16 +6,17 @@ export const DEFAULT_BRANDING: Branding = {
   logo: "",
   primaryColor: "#29a9e1",
   accentColor: "#7b5cd6",
-  logoSize: 44,
+  logoSize: 40,
 };
 
 export const LOGO_SIZE_MIN = 24;
-export const LOGO_SIZE_MAX = 140;
+/** The header has a fixed height, so the logo is capped at 48px (40px on phones). */
+export const LOGO_SIZE_MAX = 48;
 export const LOGO_SIZE_PRESETS: { name: string; size: number }[] = [
-  { name: "صغير", size: 32 },
-  { name: "متوسط", size: 44 },
-  { name: "كبير", size: 64 },
-  { name: "كبير جداً", size: 96 },
+  { name: "صغير", size: 28 },
+  { name: "متوسط", size: 36 },
+  { name: "كبير", size: 44 },
+  { name: "الأقصى", size: 48 },
 ];
 
 /** Clamp a logo height to the allowed range; null when not a number. */

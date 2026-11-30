@@ -4,6 +4,7 @@ import { readDB, updateDB, storageMode } from "@/lib/db";
 import { safe } from "@/lib/http";
 import type { AdPosition, ApiProvider, Settings } from "@/lib/types";
 import { AD_POSITION_LABELS } from "@/lib/types";
+import { sanitizeDayTabs } from "@/lib/dayTabs";
 import { isValidLogo, normalizeHex, clampLogoSize, DEFAULT_BRANDING, LOGO_MAX_LENGTH } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,7 @@ async function saveSettings(body: Partial<Settings>) {
   const db = await updateDB((db) => {
     if (typeof body.siteName === "string" && body.siteName.trim()) db.settings.siteName = body.siteName.trim().slice(0, 80);
     if (branding) db.settings.branding = branding;
+    if (body.dayTabs && typeof body.dayTabs === "object") db.settings.dayTabs = sanitizeDayTabs(body.dayTabs);
     if (body.api) {
       const a = body.api;
       db.settings.api = {

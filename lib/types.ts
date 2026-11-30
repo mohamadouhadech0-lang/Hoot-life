@@ -1,3 +1,5 @@
+import type { DayTabsSettings } from "./dayTabs";
+
 export type MatchStatus = "upcoming" | "live" | "finished";
 
 export interface Team {
@@ -94,6 +96,7 @@ export interface Branding {
 export interface Settings {
   siteName: string;
   branding: Branding;
+  dayTabs: DayTabsSettings;
   api: ApiSettings;
   ads: AdSlot[];
 }

@@ -3,6 +3,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { buildSeed } from "./seed";
 import { sanitizeBranding } from "./branding";
+import { sanitizeDayTabs } from "./dayTabs";
 import type { DB } from "./types";
 
 /**
@@ -34,6 +35,7 @@ function normalize(db: DB): DB {
   const seed = buildSeed();
   db.settings = { ...seed.settings, ...db.settings, api: { ...seed.settings.api, ...(db.settings?.api || {}) } };
   db.settings.branding = sanitizeBranding(db.settings.branding, seed.settings.branding);
+  db.settings.dayTabs = sanitizeDayTabs(db.settings.dayTabs);
   if (!Array.isArray(db.settings.ads) || db.settings.ads.length !== 5) {
     const ads = Array.isArray(db.settings.ads) ? db.settings.ads : [];
     db.settings.ads = seed.settings.ads.map((a, i) => ads[i] || a);

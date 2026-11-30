@@ -10,15 +10,17 @@ import ApiPanel from "./ApiPanel";
 import AdsPanel from "./AdsPanel";
 import GeneralPanel from "./GeneralPanel";
 import BrandingPanel from "./BrandingPanel";
+import DayTabsPanel from "./DayTabsPanel";
 import SiteLogo from "../SiteLogo";
 
-type Tab = "matches" | "api" | "ads" | "branding" | "general";
+type Tab = "matches" | "api" | "ads" | "branding" | "daytabs" | "general";
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: "matches", label: "إدارة المباريات", icon: "⚽" },
   { key: "api", label: "إعدادات API", icon: "🔌" },
   { key: "ads", label: "الإعلانات", icon: "📢" },
   { key: "branding", label: "الهوية والألوان", icon: "🎨" },
+  { key: "daytabs", label: "أزرار الأيام", icon: "📅" },
   { key: "general", label: "عام", icon: "⚙️" },
 ];
 
@@ -182,6 +184,7 @@ export default function AdminApp({ initialSiteName = "", initialLogo = "" }: { i
         )}
         {tab === "ads" && settings && <AdsPanel settings={settings} setSettings={setSettings} notify={notify} />}
         {tab === "branding" && settings && <BrandingPanel settings={settings} setSettings={setSettings} notify={notify} />}
+        {tab === "daytabs" && settings && <DayTabsPanel settings={settings} setSettings={setSettings} notify={notify} />}
         {tab === "general" && settings && (
           <GeneralPanel settings={settings} setSettings={setSettings} notify={notify} storageMode={storageMode} reload={load} />
         )}

@@ -131,7 +131,7 @@ function LogoSizeField({ logo, siteName, value, onChange }: { logo: string; site
           />
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          من {LOGO_SIZE_MIN} إلى {LOGO_SIZE_MAX}px. على شاشات الجوال الصغيرة يُحدّ الارتفاع تلقائياً حتى لا يغطي الشعار الصفحة.
+          من {LOGO_SIZE_MIN} إلى {LOGO_SIZE_MAX}px. ارتفاع الهيدر ثابت، لذلك لا يتجاوز الشعار 48px (و40px على الجوال).
         </p>
       </div>
     </div>

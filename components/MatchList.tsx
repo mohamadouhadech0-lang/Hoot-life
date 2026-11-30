@@ -2,27 +2,28 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { AdSlot as Ad } from "@/lib/types";
-import { dayKey, formatDate, relativeDayKey } from "@/lib/time";
+import { dayKey, relativeDayKey } from "@/lib/time";
+import { DAY_OFFSET, DEFAULT_DAY_TABS, type DayKey, type DayTabsSettings } from "@/lib/dayTabs";
+import DayTabs from "./DayTabs";
 import { useTimezone } from "./TimezoneProvider";
 import type { PublicMatch } from "./MatchCard";
 import LeagueGroup from "./LeagueGroup";
 import { leagueName, leaguePriority } from "@/lib/leagues";
 import HtmlEmbed from "./HtmlEmbed";
-import { CalendarIcon } from "./Icons";
-
-type Tab = "yesterday" | "today" | "tomorrow";
-
-const TABS: { key: Tab; label: string; offset: number; color: string; ring: string }[] = [
-  { key: "yesterday", label: "مباريات الأمس", offset: -1, color: "bg-coral", ring: "ring-coral/40" },
-  { key: "today", label: "مباريات اليوم", offset: 0, color: "bg-sky-brand", ring: "ring-sky-brand/40" },
-  { key: "tomorrow", label: "مباريات الغد", offset: 1, color: "bg-violet-brand", ring: "ring-violet-brand/40" },
-];
 
 const ORDER = { live: 0, upcoming: 1, finished: 2 } as const;
 
-export default function MatchList({ initial, ads }: { initial: PublicMatch[]; ads: Ad[] }) {
-  const { tz, ready } = useTimezone();
-  const [tab, setTab] = useState<Tab>("today");
+export default function MatchList({
+  initial,
+  ads,
+  dayTabs = DEFAULT_DAY_TABS,
+}: {
+  initial: PublicMatch[];
+  ads: Ad[];
+  dayTabs?: DayTabsSettings;
+}) {
+  const { tz } = useTimezone();
+  const [tab, setTab] = useState<DayKey>("today");
   const [matches, setMatches] = useState(initial);
   const [now, setNow] = useState(() => Date.now());
 
@@ -40,8 +41,7 @@ export default function MatchList({ initial, ads }: { initial: PublicMatch[]; ad
     return () => clearInterval(t);
   }, []);
 
-  const current = TABS.find((t) => t.key === tab)!;
-  const targetKey = relativeDayKey(current.offset, tz, now);
+  const targetKey = relativeDayKey(DAY_OFFSET[tab], tz, now);
 
   const list = useMemo(
     () =>
@@ -83,33 +83,7 @@ export default function MatchList({ initial, ads }: { initial: PublicMatch[]; ad
 
   return (
     <section>
-      {/* Today's date — left side under the header (justify-end = left in RTL). Fixed height avoids layout shift. */}
-      <div className="mb-3 flex h-7 justify-end">
-        <p className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-600 shadow-sm ring-1 ring-slate-200 sm:text-sm">
-          <CalendarIcon className="h-4 w-4 shrink-0 text-sky-brand" />
-          {ready ? <span className="whitespace-nowrap">{formatDate(new Date(now).toISOString(), tz)}</span> : <span className="w-32" />}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        {TABS.map((t) => {
-          const active = t.key === tab;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setTab(t.key)}
-              aria-pressed={active}
-              className={`${t.color} relative rounded-xl px-2 py-3 text-sm font-bold text-white transition sm:text-base ${
-                active ? `scale-[1.03] shadow-lg ring-4 ${t.ring}` : "opacity-75 hover:opacity-100"
-              }`}
-            >
-              {t.label}
-              {active && <span className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 rounded-sm bg-inherit" />}
-            </button>
-          );
-        })}
-      </div>
+      <DayTabs settings={dayTabs} active={tab} onSelect={setTab} />
 
       <div className="mt-4 space-y-3">
         {list.length === 0 && (

@@ -1,5 +1,6 @@
 import type { DB, Match, Settings } from "./types";
 import { DEFAULT_BRANDING } from "./branding";
+import { DEFAULT_DAY_TABS, sanitizeDayTabs } from "./dayTabs";
 
 const H = 60 * 60 * 1000;
 
@@ -123,6 +124,7 @@ export function buildSeed(): DB {
   const settings: Settings = {
     siteName: "هوت لايف",
     branding: { ...DEFAULT_BRANDING },
+    dayTabs: sanitizeDayTabs(DEFAULT_DAY_TABS),
     api: {
       provider: "api-football",
       baseUrl: "https://v3.football.api-sports.io",
