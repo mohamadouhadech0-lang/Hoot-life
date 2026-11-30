@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getDB } from "@/lib/site";
@@ -82,19 +81,10 @@ export default async function MatchPage({ params }: Props) {
     <>
       <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} logoHeight={db.settings.branding.logoHeight} logoWidth={db.settings.branding.logoWidth} />
       <main className="mx-auto max-w-4xl space-y-4 px-3 pb-10 pt-4 sm:space-y-5">
-        <nav className="truncate text-sm text-slate-500">
-          <Link href="/" className="font-bold text-sky-dark hover:underline">
-            جدول المباريات
-          </Link>
-          <span className="mx-2">‹</span>
-          <span>
-            {match.home.name} × {match.away.name}
-          </span>
-        </nav>
-
+        <h1 className="sr-only">
+          {match.home.name} × {match.away.name}
+        </h1>
         <MatchSummary match={match} />
-
-        <AdSlot ads={ads} position="above_player" />
 
         {isFinished ? (
           <section className="card flex items-center gap-3 py-4 text-slate-600">

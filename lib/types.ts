@@ -155,7 +155,7 @@ export function sortStandings(rows: StandingRow[]) {
 export const AD_POSITION_LABELS: Record<AdPosition, string> = {
   top_table: "أعلى الجدول (غير معروض حالياً)",
   between_matches: "بين المباريات (غير معروض حالياً)",
-  above_player: "فوق مشغل الفيديو",
+  above_player: "فوق مشغل الفيديو (غير معروض حالياً)",
   below_player: "أسفل مشغل الفيديو",
   page_bottom: "أسفل الصفحة",
 };
