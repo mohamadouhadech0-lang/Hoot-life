@@ -6,17 +6,17 @@ export const DEFAULT_BRANDING: Branding = {
   logo: "",
   primaryColor: "#29a9e1",
   accentColor: "#7b5cd6",
-  logoSize: 40,
+  logoHeight: 56,
 };
 
-export const LOGO_SIZE_MIN = 24;
-/** The header has a fixed height, so the logo is capped at 48px (40px on phones). */
-export const LOGO_SIZE_MAX = 48;
+export const LOGO_SIZE_MIN = 32;
+/** The header has a fixed height (64px phones / 76px desktop): the logo is capped at 64px (52px on phones). */
+export const LOGO_SIZE_MAX = 64;
 export const LOGO_SIZE_PRESETS: { name: string; size: number }[] = [
-  { name: "صغير", size: 28 },
-  { name: "متوسط", size: 36 },
-  { name: "كبير", size: 44 },
-  { name: "الأقصى", size: 48 },
+  { name: "صغير", size: 40 },
+  { name: "متوسط", size: 48 },
+  { name: "كبير", size: 56 },
+  { name: "الأقصى", size: 64 },
 ];
 
 /** Clamp a logo height to the allowed range; null when not a number. */
@@ -83,7 +83,7 @@ export function sanitizeBranding(input: unknown, base: Branding = DEFAULT_BRANDI
     logo: isValidLogo(logo) ? logo : base.logo,
     primaryColor: primary || base.primaryColor,
     accentColor: accent || base.accentColor,
-    logoSize: clampLogoSize(b.logoSize) ?? base.logoSize ?? DEFAULT_BRANDING.logoSize,
+    logoHeight: clampLogoSize(b.logoHeight) ?? base.logoHeight ?? DEFAULT_BRANDING.logoHeight,
   };
 }
 

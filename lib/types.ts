@@ -90,7 +90,7 @@ export interface Branding {
   logo: string; // data URL مرفوع، أو رابط http(s)، أو مسار مثل /logo.png — فارغ = الشعار الافتراضي
   primaryColor: string; // #rrggbb
   accentColor: string; // #rrggbb
-  logoSize: number; // ارتفاع الشعار في الهيدر بالبكسل (24–140)
+  logoHeight: number; // ارتفاع الشعار في الهيدر بالبكسل (32–64)
 }
 
 export interface Settings {

@@ -16,17 +16,18 @@ function LeagueLogo({ logo, name }: { logo?: string; name: string }) {
       <img
         src={logo}
         alt={name}
-        width={28}
-        height={28}
+        width={32}
+        height={32}
         loading="lazy"
         onError={() => setFailed(true)}
-        className="h-7 w-7 shrink-0 rounded-md bg-white object-contain p-0.5"
+        // No white box: the logo sits directly on the league bar. multiply makes a baked-in white background take the bar's color.
+        className="h-8 w-8 shrink-0 object-contain mix-blend-multiply"
       />
     );
   }
   return (
-    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white/20 ring-1 ring-white/30">
-      <TrophyIcon className="h-4 w-4 text-white" />
+    <span className="grid h-8 w-8 shrink-0 place-items-center">
+      <TrophyIcon className="h-5 w-5 text-white" />
     </span>
   );
 }

@@ -32,6 +32,7 @@ export default function DayTabs({
           fontSize: font,
           paddingTop: preset.padY,
           paddingBottom: preset.padY,
+          minHeight: preset.minH,
           borderRadius: preset.radius,
           boxShadow: shadow || undefined,
         };
@@ -42,13 +43,13 @@ export default function DayTabs({
             onClick={() => onSelect(k)}
             aria-pressed={on}
             style={style}
-            className={`relative px-2 font-bold leading-tight transition ${on ? "scale-[1.03]" : "opacity-75 hover:opacity-100"}`}
+            className={`relative flex items-center justify-center whitespace-nowrap px-2 font-bold leading-tight transition ${on ? "scale-[1.02]" : "opacity-75 hover:opacity-100"}`}
           >
             {t.label || DAY_DEFAULT_LABEL[k]}
             {on && (
               <span
                 aria-hidden
-                className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 rounded-sm"
+                className="absolute -bottom-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 rounded-sm"
                 style={{ backgroundColor: fill }}
               />
             )}

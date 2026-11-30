@@ -38,8 +38,8 @@ async function saveSettings(body: Partial<Settings>) {
     const primaryColor = normalizeHex(String(b.primaryColor ?? ""));
     const accentColor = normalizeHex(String(b.accentColor ?? ""));
     if (!primaryColor || !accentColor) return NextResponse.json({ error: "لون غير صالح: استخدم صيغة ‎#RRGGBB" }, { status: 400 });
-    const logoSize = clampLogoSize(b.logoSize) ?? DEFAULT_BRANDING.logoSize;
-    branding = { logo, primaryColor, accentColor, logoSize };
+    const logoHeight = clampLogoSize(b.logoHeight) ?? DEFAULT_BRANDING.logoHeight;
+    branding = { logo, primaryColor, accentColor, logoHeight };
   }
   const db = await updateDB((db) => {
     if (typeof body.siteName === "string" && body.siteName.trim()) db.settings.siteName = body.siteName.trim().slice(0, 80);

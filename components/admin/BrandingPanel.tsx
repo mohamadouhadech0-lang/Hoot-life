@@ -131,7 +131,7 @@ function LogoSizeField({ logo, siteName, value, onChange }: { logo: string; site
           />
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          من {LOGO_SIZE_MIN} إلى {LOGO_SIZE_MAX}px. ارتفاع الهيدر ثابت، لذلك لا يتجاوز الشعار 48px (و40px على الجوال).
+          من {LOGO_SIZE_MIN} إلى {LOGO_SIZE_MAX}px. ارتفاع الهيدر ثابت، لذلك لا يتجاوز الشعار 64px (و52px على الجوال).
         </p>
       </div>
     </div>
@@ -188,7 +188,7 @@ export default function BrandingPanel({
     draft.logo !== saved.logo ||
     draft.primaryColor !== saved.primaryColor ||
     draft.accentColor !== saved.accentColor ||
-    draft.logoSize !== saved.logoSize;
+    draft.logoHeight !== saved.logoHeight;
 
   // Live preview: apply the draft colors to this page; restore the saved theme when leaving the tab
   useEffect(() => {
@@ -289,7 +289,7 @@ export default function BrandingPanel({
           🗑️ حذف الشعار واستعادة الافتراضي
         </button>
 
-        <LogoSizeField logo={draft.logo} siteName={settings.siteName} value={draft.logoSize} onChange={(v) => set({ logoSize: v })} />
+        <LogoSizeField logo={draft.logo} siteName={settings.siteName} value={draft.logoHeight} onChange={(v) => set({ logoHeight: v })} />
       </div>
 
       {/* Colors */}

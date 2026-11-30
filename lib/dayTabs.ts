@@ -32,10 +32,11 @@ export const DAY_DEFAULT_BG: Record<DayKey, string> = {
   tomorrow: "rgb(var(--c-accent))",
 };
 
-export const DAY_SIZE_PRESETS: Record<DayTabsSize, { name: string; font: number; padY: number; radius: number }> = {
-  sm: { name: "صغير", font: 13, padY: 8, radius: 10 },
-  md: { name: "متوسط", font: 15, padY: 12, radius: 12 },
-  lg: { name: "كبير", font: 18, padY: 16, radius: 16 },
+/** Compact, wide buttons: small vertical padding, with a min height that stays easy to tap. */
+export const DAY_SIZE_PRESETS: Record<DayTabsSize, { name: string; font: number; padY: number; minH: number; radius: number }> = {
+  sm: { name: "صغير", font: 13, padY: 4, minH: 34, radius: 10 },
+  md: { name: "متوسط", font: 14, padY: 6, minH: 38, radius: 12 },
+  lg: { name: "كبير", font: 16, padY: 8, minH: 44, radius: 14 },
 };
 export const DAY_FONT_MIN = 10;
 export const DAY_FONT_MAX = 28;

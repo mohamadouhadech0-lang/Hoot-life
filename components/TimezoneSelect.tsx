@@ -12,14 +12,14 @@ export default function TimezoneSelect() {
   return (
     <div className="flex min-w-0 items-center gap-1.5 text-xs text-slate-600 sm:text-sm">
       <ClockIcon className="hidden h-4 w-4 shrink-0 text-sky-brand sm:block" />
-      <span dir="ltr" className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-800 sm:text-xs">
+      <span dir="ltr" className="hidden shrink-0 rounded bg-slate-100 min-[400px]:inline px-1.5 py-0.5 text-[11px] font-bold text-slate-800 sm:text-xs">
         {ready ? gmtOffset(tz) : "GMT"}
       </span>
       <select
         aria-label="اختيار المنطقة الزمنية"
         value={mode === "auto" ? "auto" : tz}
         onChange={(e) => (e.target.value === "auto" ? setAuto() : setManual(e.target.value))}
-        className="h-8 min-w-0 max-w-[9rem] rounded-lg border border-slate-200 bg-white px-1.5 text-xs focus:border-sky-brand focus:outline-none sm:max-w-[15rem] sm:text-sm"
+        className="h-8 w-full min-w-0 max-w-[9rem] rounded-lg border border-slate-200 bg-white px-1.5 text-xs focus:border-sky-brand focus:outline-none sm:max-w-[15rem] sm:text-sm"
       >
         <option value="auto">تلقائي ({ready && mode === "auto" ? tz : "حسب جهازك"})</option>
         {list.map((t) => (
