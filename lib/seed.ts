@@ -3,6 +3,7 @@ import { DEFAULT_BRANDING } from "./branding";
 import { DEFAULT_DAY_TABS, sanitizeDayTabs } from "./dayTabs";
 import { DEFAULT_NEWS_API } from "./news";
 import { DEFAULT_PLAYER_THEME } from "./playerTheme";
+import { DEFAULT_UI } from "./ui";
 
 const H = 60 * 60 * 1000;
 
@@ -137,6 +138,7 @@ export function buildSeed(): DB {
     },
     newsApi: { ...DEFAULT_NEWS_API },
     playerTheme: { ...DEFAULT_PLAYER_THEME },
+    ui: { ...DEFAULT_UI },
     ads: [
       {
         id: "ad1",

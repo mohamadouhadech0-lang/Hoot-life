@@ -2,6 +2,8 @@ import type { Config } from "tailwindcss";
 
 export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  // الوضع الداكن بالكلاس .dark على <html> (يضبطه المدير)، ولوحة التحكم (.light-only) تبقى فاتحة دائماً
+  darkMode: ["variant", "&:is(.dark *):not(:is(.light-only, .light-only *))"],
   theme: {
     extend: {
       fontFamily: { sans: ["var(--font-cairo)", "Tahoma", "sans-serif"] },

@@ -13,7 +13,15 @@ html {
   scroll-behavior: smooth;
 }
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-slate-50 text-slate-800 antialiased transition-colors dark:bg-slate-950 dark:text-slate-100;
+}
+/* الوضع الداكن للموقع العام فقط: لوحة التحكم (.light-only) تبقى فاتحة */
+.dark body:not(:has(.light-only)) {
+  color-scheme: dark;
+}
+.dark body:has(.light-only) {
+  background-color: rgb(241 245 249);
+  color: rgb(30 41 59);
 }
 
 /* مشغل الفيديو: تمدد أي iframe لملء المساحة */
@@ -37,13 +45,13 @@ body {
 @layer components {
 /* تنسيق مقالات التغطية */
 .article {
-  @apply leading-8 text-slate-700;
+  @apply leading-8 text-slate-700 dark:text-slate-300;
 }
 .article h2 {
-  @apply mb-2 mt-5 text-xl font-extrabold text-slate-800;
+  @apply mb-2 mt-5 text-xl font-extrabold text-slate-800 dark:text-slate-100;
 }
 .article h3 {
-  @apply mb-2 mt-4 text-lg font-bold text-slate-800;
+  @apply mb-2 mt-4 text-lg font-bold text-slate-800 dark:text-slate-100;
 }
 .article p {
   @apply my-2;
@@ -58,7 +66,7 @@ body {
   @apply text-sky-dark underline;
 }
 .article blockquote {
-  @apply my-3 border-r-4 border-sky-brand bg-sky-50 px-4 py-2 text-slate-600;
+  @apply my-3 border-r-4 border-sky-brand bg-sky-50 px-4 py-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300;
 }
 .article img {
   @apply my-3 max-w-full rounded-xl;
@@ -83,7 +91,7 @@ body {
   @apply btn bg-red-50 text-red-600 hover:bg-red-100;
 }
 .card {
-  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6;
+  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-800;
 }
 }
 
@@ -92,8 +100,8 @@ body {
   --pl-bg: #ffffff;
   --pl-title: #1e293b;
   --pl-text: #94a3b8;
-  --pl-accent: #29a9e1;
-  --pl-active-bg: #29a9e1;
+  --pl-accent: rgb(var(--c-primary));
+  --pl-active-bg: rgb(var(--c-primary));
   --pl-active-text: #ffffff;
   --pl-btn-bg: #f1f5f9;
   --pl-btn-text: #334155;
@@ -101,5 +109,19 @@ body {
   --pl-ctrl-text: #ffffff;
   --pl-border: #e2e8f0;
   --pl-shadow: #0f172a26;
-  --pl-active-shadow: #29a9e14d;
+  --pl-active-shadow: rgb(var(--c-primary) / 0.3);
+}
+
+/* ألوان البث الافتراضية في الوضع الداكن (عندما لا يخصصها المدير) */
+.dark body:not(:has(.light-only)) {
+  --pl-bg: #0f172a;
+  --pl-title: #f1f5f9;
+  --pl-text: #64748b;
+  --pl-accent: rgb(var(--c-primary));
+  --pl-active-bg: rgb(var(--c-primary));
+  --pl-btn-bg: #1e293b;
+  --pl-btn-text: #e2e8f0;
+  --pl-ctrl-bg: #334155;
+  --pl-border: #1e293b;
+  --pl-shadow: #00000066;
 }

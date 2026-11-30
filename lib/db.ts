@@ -6,6 +6,7 @@ import { sanitizeBranding } from "./branding";
 import { sanitizeDayTabs } from "./dayTabs";
 import { sanitizeNewsApi } from "./news";
 import { sanitizePlayerTheme } from "./playerTheme";
+import { sanitizeUi } from "./ui";
 import type { DB } from "./types";
 
 /**
@@ -44,6 +45,7 @@ function normalize(db: DB): DB {
   }
   db.settings.newsApi = sanitizeNewsApi(db.settings.newsApi);
   db.settings.playerTheme = sanitizePlayerTheme(db.settings.playerTheme);
+  db.settings.ui = sanitizeUi(db.settings.ui);
   db.matches = Array.isArray(db.matches) ? db.matches : [];
   db.news = Array.isArray(db.news) ? db.news : [];
   // Databases created before standings existed get the demo standings

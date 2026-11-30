@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Match } from "@/lib/types";
 import { STATUS_LABELS } from "@/lib/types";
+import type { HeroStyle, UiTemplate } from "@/lib/ui";
 import { formatDate, formatTime } from "@/lib/time";
 import { matchColors } from "@/lib/teamColors";
 import { useTimezone } from "./TimezoneProvider";
@@ -21,12 +22,28 @@ function useCountdown(iso: string) {
   return left;
 }
 
-function Team({ name, logo }: { name: string; logo: string }) {
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function splitTime(ms: number) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
+}
+
+function Team({ name, logo, dim = false, winner = false }: { name: string; logo: string; dim?: boolean; winner?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-col items-center gap-3 text-center">
+    <div className={`flex min-w-0 flex-col items-center gap-3 text-center transition ${dim ? "opacity-70" : ""}`}>
       {/* قرص فاتح خلف الشعار حتى يبقى واضحاً فوق أي لون */}
-      <span className="grid h-[84px] w-[84px] place-items-center rounded-full bg-white/90 shadow-lg ring-4 ring-white/20 sm:h-[104px] sm:w-[104px]">
+      <span
+        className={`relative grid h-[84px] w-[84px] place-items-center rounded-full bg-white/90 shadow-lg ring-4 sm:h-[104px] sm:w-[104px] ${
+          winner ? "ring-amber-300/80" : "ring-white/20"
+        }`}
+      >
         <TeamLogo name={name} logo={logo} size={64} />
+        {winner && (
+          <span className="absolute -top-1 left-0 grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-sm shadow" title="الفائز" aria-label="الفائز">
+            🏆
+          </span>
+        )}
       </span>
       <span className="line-clamp-2 text-base font-extrabold [text-shadow:0_1px_3px_rgb(0_0_0/0.6)] sm:text-xl">{name}</span>
     </div>
@@ -34,7 +51,7 @@ function Team({ name, logo }: { name: string; logo: string }) {
 }
 
 /** شارة الحالة بأسلوب متناسق مع الخلفية */
-function HeroStatus({ status }: { status: Match["status"] }) {
+function HeroStatus({ status, minute }: { status: Match["status"]; minute?: number | null }) {
   const cls =
     status === "live"
       ? "bg-red-600 text-white ring-red-300/40"
@@ -49,8 +66,33 @@ function HeroStatus({ status }: { status: Match["status"] }) {
           <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
         </span>
       )}
-      {STATUS_LABELS[status]}
+      {status === "live" ? "مباشر" : STATUS_LABELS[status]}
+      {status === "live" && minute ? (
+        <span dir="ltr" className="rounded bg-white/20 px-1.5 text-xs">
+          {minute}&apos;
+        </span>
+      ) : null}
     </span>
+  );
+}
+
+function Countdown({ ms }: { ms: number }) {
+  const t = splitTime(ms);
+  const cells = [
+    ...(t.d > 0 ? [{ v: t.d, l: "يوم" }] : []),
+    { v: t.h, l: "ساعة" },
+    { v: t.m, l: "دقيقة" },
+    { v: t.s, l: "ثانية" },
+  ];
+  return (
+    <div className="flex items-stretch gap-1.5 sm:gap-2" dir="rtl" role="timer" aria-label="الوقت المتبقي على انطلاق المباراة">
+      {cells.map((c) => (
+        <div key={c.l} className="flex min-w-[48px] flex-col items-center rounded-xl bg-black/30 px-2 py-1.5 ring-1 ring-white/15 backdrop-blur-sm sm:min-w-[58px]">
+          <span className="text-xl font-black tabular-nums sm:text-2xl">{pad(c.v)}</span>
+          <span className="text-[10px] font-bold text-white/75 sm:text-[11px]">{c.l}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -70,12 +112,25 @@ function Info({ label, icon, text, ltr }: { label: string; icon: ReactNode; text
 
 /**
  * القسم العلوي الموحّد لصفحة المباراة: الهيدر + الفريقان والنتيجة والحالة + صفوف التفاصيل
- * على خلفية واحدة ممتدة من ألوان الفريقين، بلا فواصل أو حدود بين الأجزاء.
+ * على خلفية واحدة ممتدة (ألوان الفريقين أو ألوان الهوية)، ويتكيّف مع حالة المباراة في القالب الاحترافي.
  */
-export default function MatchSummary({ match, header }: { match: Match; header?: ReactNode }) {
+export default function MatchSummary({
+  match,
+  header,
+  template = "pro",
+  heroStyle = "teams",
+  showCountdown = true,
+}: {
+  match: Match;
+  header?: ReactNode;
+  template?: UiTemplate;
+  heroStyle?: HeroStyle;
+  showCountdown?: boolean;
+}) {
   const { tz } = useTimezone();
   const router = useRouter();
   const left = useCountdown(match.kickoff);
+  const pro = template === "pro";
 
   // تحديث النتيجة كل دقيقة أثناء المباراة
   useEffect(() => {
@@ -84,26 +139,34 @@ export default function MatchSummary({ match, header }: { match: Match; header?:
     return () => clearInterval(t);
   }, [match.status, router]);
 
-  let countdown = "";
-  if (match.status === "upcoming" && left !== null && left > 0) {
-    const s = Math.floor(left / 1000);
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const sec = s % 60;
-    countdown = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+  const upcoming = match.status === "upcoming";
+  const finished = match.status === "finished";
+  const hasCountdown = upcoming && showCountdown && left !== null && left > 0;
+
+  // الفائز (للحالة المنتهية في القالب الاحترافي)
+  const hs = match.homeScore ?? 0;
+  const as = match.awayScore ?? 0;
+  const winner = pro && finished ? (hs > as ? "home" : as > hs ? "away" : "draw") : null;
+
+  let heroBg: string;
+  if (heroStyle === "brand") {
+    heroBg = "linear-gradient(255deg, rgb(var(--c-primary)) 0%, rgb(var(--c-accent)) 100%)";
+  } else {
+    const colors = matchColors(match.home.name, match.away.name);
+    // الصفحة RTL: المستضيف على اليمين → التدرج يبدأ من اليمين بلون المستضيف وينتهي يساراً بلون الضيف
+    heroBg = `linear-gradient(255deg, ${colors.home} 0%, ${colors.home} 22%, ${colors.away} 78%, ${colors.away} 100%)`;
   }
 
-  const colors = matchColors(match.home.name, match.away.name);
-  // الصفحة RTL: المستضيف على اليمين → التدرج يبدأ من اليمين بلون المستضيف وينتهي يساراً بلون الضيف
-  const heroBg = `linear-gradient(255deg, ${colors.home} 0%, ${colors.home} 22%, ${colors.away} 78%, ${colors.away} 100%)`;
+  const t = left !== null ? splitTime(left) : null;
+  const classicCountdown = hasCountdown && t ? `${pad(t.d * 24 + t.h)}:${pad(t.m)}:${pad(t.s)}` : "";
 
   return (
     <section
       className="relative isolate overflow-hidden rounded-b-[28px] text-white shadow-lg sm:rounded-b-[40px]"
       style={{ backgroundImage: heroBg }}
     >
-      {/* طبقات تعتيم ناعمة تضمن تبايناً كافياً للنص الأبيض مهما كانت ألوان الفريقين */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/35 to-black/60" aria-hidden />
+      {/* طبقات تعتيم ناعمة تضمن تبايناً كافياً للنص الأبيض مهما كانت الألوان (أعمق قليلاً في الوضع الداكن) */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/35 to-black/60 dark:from-black/55 dark:via-black/45 dark:to-black/70" aria-hidden />
       <div className="absolute inset-0 -z-10 [background:radial-gradient(ellipse_at_50%_55%,rgb(0_0_0/0.28),transparent_60%)]" aria-hidden />
 
       {header}
@@ -113,29 +176,47 @@ export default function MatchSummary({ match, header }: { match: Match; header?:
           {match.home.name} × {match.away.name}
         </h1>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:px-6">
-          <Team name={match.home.name} logo={match.home.logo} />
-          <div className="flex flex-col items-center gap-3">
-            {match.status === "upcoming" ? (
-              <div dir="ltr" className="text-3xl font-black tabular-nums [text-shadow:0_2px_6px_rgb(0_0_0/0.55)] sm:text-4xl">
+          <Team name={match.home.name} logo={match.home.logo} dim={winner === "away"} winner={winner === "home"} />
+          <div className="flex flex-col items-center gap-2.5 sm:gap-3">
+            {pro && upcoming && <span className="text-[11px] font-bold uppercase tracking-wide text-white/75 sm:text-xs">موعد الانطلاق</span>}
+            {pro && finished && <span className="text-[11px] font-bold text-white/80 sm:text-xs">النتيجة النهائية</span>}
+            {upcoming ? (
+              <div dir="ltr" className="text-3xl font-black tabular-nums [text-shadow:0_2px_6px_rgb(0_0_0/0.55)] sm:text-5xl">
                 {formatTime(match.kickoff, tz)}
               </div>
             ) : (
               // نفس ترتيب الأعمدة: نتيجة المستضيف يميناً تحت شعاره
-              <div className="flex items-center gap-2 rounded-2xl bg-black/30 px-4 py-1.5 text-4xl font-black tabular-nums ring-1 ring-white/15 backdrop-blur-sm sm:text-5xl">
-                <span>{match.homeScore ?? 0}</span>
+              <div
+                className={`flex items-center gap-2 rounded-2xl px-4 py-1.5 text-4xl font-black tabular-nums ring-1 backdrop-blur-sm sm:text-6xl ${
+                  pro && match.status === "live" ? "bg-red-600/30 ring-red-300/40" : "bg-black/30 ring-white/15"
+                }`}
+              >
+                <span>{hs}</span>
                 <span className="text-white/60">-</span>
-                <span>{match.awayScore ?? 0}</span>
+                <span>{as}</span>
               </div>
             )}
-            <HeroStatus status={match.status} />
-            {countdown && (
+            <HeroStatus status={match.status} minute={pro ? match.minute : null} />
+            {winner === "draw" && <span className="text-xs font-bold text-white/85">تعادل</span>}
+            {!pro && classicCountdown && (
               <span dir="ltr" className="rounded-lg bg-white/15 px-3 py-1 font-mono text-sm font-bold ring-1 ring-white/25 backdrop-blur-sm">
-                {countdown}
+                {classicCountdown}
               </span>
             )}
           </div>
-          <Team name={match.away.name} logo={match.away.logo} />
+          <Team name={match.away.name} logo={match.away.logo} dim={winner === "home"} winner={winner === "away"} />
         </div>
+
+        {/* القالب الاحترافي: عد تنازلي كبير قبل المباراة */}
+        {pro && hasCountdown && left !== null && (
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <span className="text-xs font-bold text-white/80">تنطلق المباراة بعد</span>
+            <Countdown ms={left} />
+          </div>
+        )}
+        {pro && upcoming && left !== null && left <= 0 && (
+          <p className="mt-4 text-center text-sm font-bold text-white/90">ستنطلق المباراة خلال لحظات…</p>
+        )}
 
         {/* صفوف التفاصيل: شرائح شفافة على نفس الخلفية */}
         <dl className="mt-6 grid grid-cols-2 gap-2 text-xs sm:mt-8 sm:grid-cols-4 sm:text-sm">

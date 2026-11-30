@@ -25,7 +25,7 @@ export default function TopBar({
 }) {
   const hero = variant === "hero";
   return (
-    <header className={hero ? "relative z-30" : "sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur"}>
+    <header className={hero ? "relative z-30" : "sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90"}>
       <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-3 sm:h-[76px]">
         <Link
           href="/"

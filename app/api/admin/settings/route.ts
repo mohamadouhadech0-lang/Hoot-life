@@ -7,6 +7,7 @@ import { AD_POSITION_LABELS } from "@/lib/types";
 import { sanitizeDayTabs } from "@/lib/dayTabs";
 import { sanitizeNewsApi } from "@/lib/news";
 import { sanitizePlayerTheme } from "@/lib/playerTheme";
+import { sanitizeUi } from "@/lib/ui";
 import { isValidLogo, normalizeHex, clampLogoSize, clampLogoWidth, DEFAULT_BRANDING, LOGO_MAX_LENGTH } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
@@ -64,6 +65,7 @@ async function saveSettings(body: Partial<Settings>) {
       // lastSync / lastSyncMessage يحددها الخادم فقط
       db.settings.newsApi = sanitizeNewsApi({ ...body.newsApi, lastSync: undefined, lastSyncMessage: undefined }, db.settings.newsApi);
     }
+    if (body.ui && typeof body.ui === "object") db.settings.ui = sanitizeUi(body.ui, db.settings.ui);
     if (body.playerTheme && typeof body.playerTheme === "object") {
       db.settings.playerTheme = sanitizePlayerTheme(body.playerTheme, db.settings.playerTheme);
     }

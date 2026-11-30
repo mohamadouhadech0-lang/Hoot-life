@@ -135,3 +135,11 @@ export function playerThemeVars(t: PlayerTheme): Record<string, string> {
     "--pl-active-shadow": `${t.activeBg}4d`,
   };
 }
+
+const isDefaultTheme = (t: PlayerTheme) =>
+  (Object.keys(DEFAULT_PLAYER_THEME) as (keyof PlayerTheme)[]).every((k) => t[k] === DEFAULT_PLAYER_THEME[k]);
+
+/** نمط قسم البث: متغيرات مخصصة فقط إن عدّلها المدير، وإلا تُستخدم القيم الافتراضية (فاتحة/داكنة) من globals.css */
+export function playerSectionStyle(t: PlayerTheme): Record<string, string> | undefined {
+  return isDefaultTheme(t) ? undefined : playerThemeVars(t);
+}

@@ -1,7 +1,9 @@
 import type { DayTabsSettings } from "./dayTabs";
 import type { PlayerTheme } from "./playerTheme";
 
-export type { PlayerTheme };
+import type { UiSettings } from "./ui";
+
+export type { PlayerTheme, UiSettings };
 
 export type MatchStatus = "upcoming" | "live" | "finished";
 
@@ -136,6 +138,7 @@ export interface Settings {
   api: ApiSettings;
   newsApi: NewsApiSettings;
   playerTheme: PlayerTheme;
+  ui: UiSettings;
   ads: AdSlot[];
 }
 

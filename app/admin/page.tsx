@@ -12,5 +12,10 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   // Only public identity (name + logo) is passed down — shown on the login screen before authentication
   const { siteName, branding } = await getSiteIdentity();
-  return <AdminApp initialSiteName={siteName} initialLogo={branding.logo} />;
+  // .light-only: لوحة التحكم تبقى بالوضع الفاتح دائماً مهما كان وضع الموقع العام
+  return (
+    <div className="light-only">
+      <AdminApp initialSiteName={siteName} initialLogo={branding.logo} />
+    </div>
+  );
 }
