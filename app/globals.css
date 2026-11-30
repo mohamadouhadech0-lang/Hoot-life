@@ -86,3 +86,20 @@ body {
   @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6;
 }
 }
+
+/* ألوان قسم البث المباشر الافتراضية — تُستبدل بإعدادات لوحة التحكم على قسم البث نفسه */
+:root {
+  --pl-bg: #ffffff;
+  --pl-title: #1e293b;
+  --pl-text: #94a3b8;
+  --pl-accent: #29a9e1;
+  --pl-active-bg: #29a9e1;
+  --pl-active-text: #ffffff;
+  --pl-btn-bg: #f1f5f9;
+  --pl-btn-text: #334155;
+  --pl-ctrl-bg: #1e293b;
+  --pl-ctrl-text: #ffffff;
+  --pl-border: #e2e8f0;
+  --pl-shadow: #0f172a26;
+  --pl-active-shadow: #29a9e14d;
+}

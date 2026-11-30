@@ -8,18 +8,20 @@ import Login from "./Login";
 import MatchesPanel from "./MatchesPanel";
 import ApiPanel from "./ApiPanel";
 import NewsPanel from "./NewsPanel";
+import PlayerThemePanel from "./PlayerThemePanel";
 import AdsPanel from "./AdsPanel";
 import GeneralPanel from "./GeneralPanel";
 import BrandingPanel from "./BrandingPanel";
 import DayTabsPanel from "./DayTabsPanel";
 import SiteLogo from "../SiteLogo";
 
-type Tab = "matches" | "api" | "news" | "ads" | "branding" | "daytabs" | "general";
+type Tab = "matches" | "api" | "news" | "player" | "ads" | "branding" | "daytabs" | "general";
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: "matches", label: "إدارة المباريات", icon: "⚽" },
   { key: "api", label: "إعدادات API", icon: "🔌" },
   { key: "news", label: "الأخبار (News)", icon: "📰" },
+  { key: "player", label: "ألوان البث المباشر", icon: "🎬" },
   { key: "ads", label: "الإعلانات", icon: "📢" },
   { key: "branding", label: "الهوية والألوان", icon: "🎨" },
   { key: "daytabs", label: "أزرار الأيام", icon: "📅" },
@@ -185,6 +187,7 @@ export default function AdminApp({ initialSiteName = "", initialLogo = "" }: { i
           <ApiPanel settings={settings} setSettings={setSettings} notify={notify} reload={load} />
         )}
         {tab === "news" && settings && <NewsPanel settings={settings} setSettings={setSettings} matches={matches} notify={notify} />}
+        {tab === "player" && settings && <PlayerThemePanel settings={settings} setSettings={setSettings} notify={notify} />}
         {tab === "ads" && settings && <AdsPanel settings={settings} setSettings={setSettings} notify={notify} />}
         {tab === "branding" && settings && <BrandingPanel settings={settings} setSettings={setSettings} notify={notify} />}
         {tab === "daytabs" && settings && <DayTabsPanel settings={settings} setSettings={setSettings} notify={notify} />}

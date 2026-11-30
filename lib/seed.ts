@@ -2,6 +2,7 @@ import type { DB, Match, Settings } from "./types";
 import { DEFAULT_BRANDING } from "./branding";
 import { DEFAULT_DAY_TABS, sanitizeDayTabs } from "./dayTabs";
 import { DEFAULT_NEWS_API } from "./news";
+import { DEFAULT_PLAYER_THEME } from "./playerTheme";
 
 const H = 60 * 60 * 1000;
 
@@ -135,6 +136,7 @@ export function buildSeed(): DB {
       filter: "",
     },
     newsApi: { ...DEFAULT_NEWS_API },
+    playerTheme: { ...DEFAULT_PLAYER_THEME },
     ads: [
       {
         id: "ad1",

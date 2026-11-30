@@ -6,6 +6,7 @@ import type { AdPosition, ApiProvider, Settings } from "@/lib/types";
 import { AD_POSITION_LABELS } from "@/lib/types";
 import { sanitizeDayTabs } from "@/lib/dayTabs";
 import { sanitizeNewsApi } from "@/lib/news";
+import { sanitizePlayerTheme } from "@/lib/playerTheme";
 import { isValidLogo, normalizeHex, clampLogoSize, clampLogoWidth, DEFAULT_BRANDING, LOGO_MAX_LENGTH } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +63,9 @@ async function saveSettings(body: Partial<Settings>) {
     if (body.newsApi && typeof body.newsApi === "object") {
       // lastSync / lastSyncMessage يحددها الخادم فقط
       db.settings.newsApi = sanitizeNewsApi({ ...body.newsApi, lastSync: undefined, lastSyncMessage: undefined }, db.settings.newsApi);
+    }
+    if (body.playerTheme && typeof body.playerTheme === "object") {
+      db.settings.playerTheme = sanitizePlayerTheme(body.playerTheme, db.settings.playerTheme);
     }
     if (Array.isArray(body.ads)) {
       db.settings.ads = db.settings.ads.map((old, i) => {

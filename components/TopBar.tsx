@@ -14,14 +14,18 @@ export default function TopBar({
   logo = "",
   logoHeight = DEFAULT_BRANDING.logoHeight,
   logoWidth = DEFAULT_BRANDING.logoWidth,
+  variant = "default",
 }: {
   siteName: string;
   logo?: string;
   logoHeight?: number;
   logoWidth?: number;
+  /** hero = شفاف فوق خلفية ألوان الفريقين في صفحة المباراة (غير ثابت، بلا حدود) */
+  variant?: "default" | "hero";
 }) {
+  const hero = variant === "hero";
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className={hero ? "relative z-30" : "sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur"}>
       <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-3 sm:h-[76px]">
         <Link
           href="/"
@@ -41,7 +45,7 @@ export default function TopBar({
           />
         </Link>
         <div className="flex min-w-0 flex-1 justify-end">
-          <TimezoneSelect />
+          <TimezoneSelect onDark={hero} />
         </div>
       </div>
     </header>

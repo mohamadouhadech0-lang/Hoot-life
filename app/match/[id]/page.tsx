@@ -5,7 +5,7 @@ import TopBar from "@/components/TopBar";
 import Footer from "@/components/Footer";
 import AdSlot from "@/components/AdSlot";
 import MatchSummary from "@/components/MatchSummary";
-import Player from "@/components/Player";
+import LiveSection from "@/components/LiveSection";
 import MatchNews, { type NewsCardItem } from "@/components/MatchNews";
 import { after } from "next/server";
 import { relatedNews } from "@/lib/news";
@@ -79,12 +79,20 @@ export default async function MatchPage({ params }: Props) {
 
   return (
     <>
-      <TopBar siteName={db.settings.siteName} logo={db.settings.branding.logo} logoHeight={db.settings.branding.logoHeight} logoWidth={db.settings.branding.logoWidth} />
-      <main className="mx-auto max-w-4xl space-y-4 px-3 pb-10 pt-4 sm:space-y-5">
-        <h1 className="sr-only">
-          {match.home.name} × {match.away.name}
-        </h1>
-        <MatchSummary match={match} />
+      {/* الهيدر + بطاقة المباراة + صفوف التفاصيل: قسم واحد على خلفية ألوان الفريقين */}
+      <MatchSummary
+        match={match}
+        header={
+          <TopBar
+            variant="hero"
+            siteName={db.settings.siteName}
+            logo={db.settings.branding.logo}
+            logoHeight={db.settings.branding.logoHeight}
+            logoWidth={db.settings.branding.logoWidth}
+          />
+        }
+      />
+      <main className="mx-auto max-w-4xl space-y-4 px-3 pb-10 pt-5 sm:space-y-5">
 
         {isFinished ? (
           <section className="card flex items-center gap-3 py-4 text-slate-600">
@@ -97,13 +105,7 @@ export default async function MatchPage({ params }: Props) {
             </div>
           </section>
         ) : (
-          <section className="card">
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">
-              <span className="h-5 w-1.5 rounded-full bg-sky-brand" />
-              البث المباشر
-            </h2>
-            <Player servers={match.servers} live={match.status === "live"} />
-          </section>
+          <LiveSection servers={match.servers} live={match.status === "live"} theme={db.settings.playerTheme} />
         )}
 
         <AdSlot ads={ads} position="below_player" />

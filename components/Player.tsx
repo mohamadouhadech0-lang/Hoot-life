@@ -85,7 +85,7 @@ export default function Player({ servers, live }: { servers: StreamServer[]; liv
                 aria-selected={on}
                 onClick={() => setActive(i)}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold transition ${
-                  on ? "bg-sky-brand text-white shadow-md shadow-sky-brand/30" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  on ? "bg-[color:var(--pl-active-bg)] text-[color:var(--pl-active-text)] [box-shadow:0_4px_12px_var(--pl-active-shadow)]" : "bg-[color:var(--pl-btn-bg)] text-[color:var(--pl-btn-text)] hover:brightness-95"
                 }`}
               >
                 <PlayIcon className="h-3.5 w-3.5" />
@@ -110,7 +110,7 @@ export default function Player({ servers, live }: { servers: StreamServer[]; liv
             onClick={reload}
             title="إعادة تحميل المشغّل"
             aria-label="إعادة تحميل المشغّل"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-2 text-sm font-bold text-white hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--pl-ctrl-bg)] px-3 py-2 text-sm font-bold text-[color:var(--pl-ctrl-text)] hover:opacity-90"
           >
             <ReloadIcon spin={spinning} />
             <span className="hidden sm:inline">إعادة تحميل</span>
@@ -121,7 +121,7 @@ export default function Player({ servers, live }: { servers: StreamServer[]; liv
               onClick={fullscreen}
               title="ملء الشاشة"
               aria-label="ملء الشاشة"
-              className="grid place-items-center rounded-lg bg-slate-100 px-2.5 py-2 text-slate-700 hover:bg-slate-200"
+              className="grid place-items-center rounded-lg bg-[color:var(--pl-btn-bg)] px-2.5 py-2 text-[color:var(--pl-btn-text)] hover:brightness-95"
             >
               <ExpandIcon />
             </button>
@@ -161,7 +161,7 @@ export default function Player({ servers, live }: { servers: StreamServer[]; liv
           </span>
         )}
       </div>
-      <p className="mt-2 text-center text-[11px] text-slate-400">
+      <p className="mt-2 text-center text-[11px] text-[color:var(--pl-text)]">
         إذا لم يعمل البث جرّب سيرفراً آخر أو اضغط «إعادة تحميل».
       </p>
     </div>
