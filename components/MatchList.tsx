@@ -19,7 +19,7 @@ const TABS: { key: Tab; label: string; offset: number; color: string; ring: stri
 const ORDER = { live: 0, upcoming: 1, finished: 2 } as const;
 
 export default function MatchList({ initial, ads }: { initial: PublicMatch[]; ads: Ad[] }) {
-  const { tz } = useTimezone();
+  const { tz, ready } = useTimezone();
   const [tab, setTab] = useState<Tab>("today");
   const [matches, setMatches] = useState(initial);
   const [now, setNow] = useState(() => Date.now());
@@ -53,6 +53,14 @@ export default function MatchList({ initial, ads }: { initial: PublicMatch[]; ad
 
   return (
     <section>
+      {/* Today's date — left side under the header (justify-end = left in RTL). Fixed height avoids layout shift. */}
+      <div className="mb-3 flex h-7 justify-end">
+        <p className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-600 shadow-sm ring-1 ring-slate-200 sm:text-sm">
+          <CalendarIcon className="h-4 w-4 shrink-0 text-sky-brand" />
+          {ready ? <span className="whitespace-nowrap">{formatDate(new Date(now).toISOString(), tz)}</span> : <span className="w-32" />}
+        </p>
+      </div>
+
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {TABS.map((t) => {
           const active = t.key === tab;
@@ -72,11 +80,6 @@ export default function MatchList({ initial, ads }: { initial: PublicMatch[]; ad
           );
         })}
       </div>
-
-      <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-slate-500">
-        <CalendarIcon className="h-4 w-4" />
-        {formatDate(new Date(now + current.offset * 86400000).toISOString(), tz)}
-      </p>
 
       <div className="mt-4 space-y-3">
         {list.length === 0 && (

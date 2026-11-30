@@ -1,43 +1,23 @@
-"use client";
-
 import Link from "next/link";
-import { useTimezone } from "./TimezoneProvider";
-import { TIMEZONES, gmtOffset } from "@/lib/time";
-import { ClockIcon } from "./Icons";
 import SiteLogo from "./SiteLogo";
 
+/**
+ * Sticky site header: logo mark only (the text brand name and the timezone
+ * selector were removed). Times are still shown in the visitor's own timezone,
+ * detected automatically by TimezoneProvider.
+ */
 export default function TopBar({ siteName, logo = "" }: { siteName: string; logo?: string }) {
-  const { tz, mode, ready, setManual, setAuto } = useTimezone();
-  const list = TIMEZONES.some((t) => t.tz === tz) ? TIMEZONES : [{ tz, label: tz }, ...TIMEZONES];
-
   return (
-    <div className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-30">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-3 py-2">
-        <Link href="/" className="flex items-center gap-2 text-lg font-extrabold text-slate-800">
-          <SiteLogo logo={logo} />
-          {siteName}
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-4xl items-center px-3 sm:h-16">
+        <Link href="/" aria-label={siteName} title={siteName} className="flex h-full min-w-0 items-center py-2">
+          <SiteLogo
+            logo={logo}
+            alt={siteName}
+            size={logo ? "h-full w-auto max-w-[60vw] sm:max-w-[16rem]" : "h-10 w-10 text-xl sm:h-12 sm:w-12 sm:text-2xl"}
+          />
         </Link>
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
-          <ClockIcon className="h-4 w-4 text-sky-brand" />
-          <span className="hidden sm:inline">توقيت العرض:</span>
-          <span dir="ltr" className="rounded bg-slate-100 px-1.5 py-0.5 font-bold text-slate-800">
-            {ready ? gmtOffset(tz) : "…"}
-          </span>
-          <select
-            aria-label="اختيار المنطقة الزمنية"
-            value={mode === "auto" ? "auto" : tz}
-            onChange={(e) => (e.target.value === "auto" ? setAuto() : setManual(e.target.value))}
-            className="max-w-[9.5rem] sm:max-w-none rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs sm:text-sm focus:border-sky-brand focus:outline-none"
-          >
-            <option value="auto">تلقائي ({ready && mode === "auto" ? tz : "حسب جهازك"})</option>
-            {list.map((t) => (
-              <option key={t.tz} value={t.tz}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
-    </div>
+    </header>
   );
 }
