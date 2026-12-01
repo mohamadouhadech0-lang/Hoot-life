@@ -29,7 +29,30 @@ function splitTime(ms: number) {
   return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
 }
 
-function Team({ name, logo, dim = false, winner = false }: { name: string; logo: string; dim?: boolean; winner?: boolean }) {
+function Team({
+  name,
+  logo,
+  dim = false,
+  winner = false,
+  bare = false,
+}: {
+  name: string;
+  logo: string;
+  dim?: boolean;
+  winner?: boolean;
+  bare?: boolean;
+}) {
+  if (bare) {
+    // قبل المباراة: شعار أصغر مباشرة على التدرج اللوني بلا دائرة بيضاء، مع ظل ناعم يفصله عن الخلفية
+    return (
+      <div className="flex min-w-0 flex-col items-center gap-2 text-center">
+        <span className="grid h-14 w-14 place-items-center sm:h-[72px] sm:w-[72px] [&>*]:!h-full [&>*]:!w-full [&>*]:object-contain [&>*]:[filter:drop-shadow(0_2px_6px_rgb(0_0_0/0.45))]">
+          <TeamLogo name={name} logo={logo} size={72} />
+        </span>
+        <span className="line-clamp-2 text-sm font-extrabold [text-shadow:0_1px_3px_rgb(0_0_0/0.6)] sm:text-lg">{name}</span>
+      </div>
+    );
+  }
   return (
     <div className={`flex min-w-0 flex-col items-center gap-3 text-center transition ${dim ? "opacity-70" : ""}`}>
       {/* قرص فاتح خلف الشعار حتى يبقى واضحاً فوق أي لون */}
@@ -76,22 +99,18 @@ function HeroStatus({ status, minute }: { status: Match["status"]; minute?: numb
   );
 }
 
+/** العد التنازلي في منتصف البطاقة (بدل شارة «لم تبدأ بعد») — مثل 19:42:09، مع الأيام إن تجاوز 24 ساعة */
 function Countdown({ ms }: { ms: number }) {
   const t = splitTime(ms);
-  const cells = [
-    ...(t.d > 0 ? [{ v: t.d, l: "يوم" }] : []),
-    { v: t.h, l: "ساعة" },
-    { v: t.m, l: "دقيقة" },
-    { v: t.s, l: "ثانية" },
-  ];
   return (
-    <div className="flex items-stretch gap-1.5 sm:gap-2" dir="rtl" role="timer" aria-label="الوقت المتبقي على انطلاق المباراة">
-      {cells.map((c) => (
-        <div key={c.l} className="flex min-w-[48px] flex-col items-center rounded-xl bg-black/30 px-2 py-1.5 ring-1 ring-white/15 backdrop-blur-sm sm:min-w-[58px]">
-          <span className="text-xl font-black tabular-nums sm:text-2xl">{pad(c.v)}</span>
-          <span className="text-[10px] font-bold text-white/75 sm:text-[11px]">{c.l}</span>
-        </div>
-      ))}
+    <div className="flex flex-col items-center gap-1" role="timer" aria-label="الوقت المتبقي على انطلاق المباراة">
+      <span className="text-[10px] font-bold text-white/75 sm:text-[11px]">تنطلق بعد</span>
+      <span className="inline-flex items-center gap-1.5 rounded-xl bg-black/35 px-3 py-1 shadow ring-1 ring-white/20 backdrop-blur-sm">
+        {t.d > 0 && <span className="text-xs font-bold text-white/85 sm:text-sm">{t.d} يوم</span>}
+        <span dir="ltr" className="font-mono text-lg font-black tabular-nums tracking-wider sm:text-xl">
+          {pad(t.h)}:{pad(t.m)}:{pad(t.s)}
+        </span>
+      </span>
     </div>
   );
 }
@@ -157,8 +176,6 @@ export default function MatchSummary({
     heroBg = `linear-gradient(255deg, ${colors.home} 0%, ${colors.home} 22%, ${colors.away} 78%, ${colors.away} 100%)`;
   }
 
-  const t = left !== null ? splitTime(left) : null;
-  const classicCountdown = hasCountdown && t ? `${pad(t.d * 24 + t.h)}:${pad(t.m)}:${pad(t.s)}` : "";
 
   return (
     <section
@@ -176,12 +193,12 @@ export default function MatchSummary({
           {match.home.name} × {match.away.name}
         </h1>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:px-6">
-          <Team name={match.home.name} logo={match.home.logo} dim={winner === "away"} winner={winner === "home"} />
+          <Team name={match.home.name} logo={match.home.logo} dim={winner === "away"} winner={winner === "home"} bare={upcoming} />
           <div className="flex flex-col items-center gap-2.5 sm:gap-3">
-            {pro && upcoming && <span className="text-[11px] font-bold uppercase tracking-wide text-white/75 sm:text-xs">موعد الانطلاق</span>}
+            {pro && upcoming && <span className="text-[11px] font-bold text-white/75 sm:text-xs">موعد الانطلاق</span>}
             {pro && finished && <span className="text-[11px] font-bold text-white/80 sm:text-xs">النتيجة النهائية</span>}
             {upcoming ? (
-              <div dir="ltr" className="text-3xl font-black tabular-nums [text-shadow:0_2px_6px_rgb(0_0_0/0.55)] sm:text-5xl">
+              <div dir="ltr" className="text-2xl font-black tabular-nums [text-shadow:0_2px_6px_rgb(0_0_0/0.55)] sm:text-3xl">
                 {formatTime(match.kickoff, tz)}
               </div>
             ) : (
@@ -196,27 +213,14 @@ export default function MatchSummary({
                 <span>{as}</span>
               </div>
             )}
-            <HeroStatus status={match.status} minute={pro ? match.minute : null} />
+            {/* قبل المباراة: لا شارة «لم تبدأ بعد» — العد التنازلي وحده يوضح الوقت المتبقي */}
+            {!upcoming && <HeroStatus status={match.status} minute={pro ? match.minute : null} />}
             {winner === "draw" && <span className="text-xs font-bold text-white/85">تعادل</span>}
-            {!pro && classicCountdown && (
-              <span dir="ltr" className="rounded-lg bg-white/15 px-3 py-1 font-mono text-sm font-bold ring-1 ring-white/25 backdrop-blur-sm">
-                {classicCountdown}
-              </span>
-            )}
+            {hasCountdown && left !== null && <Countdown ms={left} />}
+            {upcoming && left !== null && left <= 0 && <span className="text-xs font-bold text-white/90">تنطلق خلال لحظات…</span>}
           </div>
-          <Team name={match.away.name} logo={match.away.logo} dim={winner === "home"} winner={winner === "away"} />
+          <Team name={match.away.name} logo={match.away.logo} dim={winner === "home"} winner={winner === "away"} bare={upcoming} />
         </div>
-
-        {/* القالب الاحترافي: عد تنازلي كبير قبل المباراة */}
-        {pro && hasCountdown && left !== null && (
-          <div className="mt-5 flex flex-col items-center gap-2">
-            <span className="text-xs font-bold text-white/80">تنطلق المباراة بعد</span>
-            <Countdown ms={left} />
-          </div>
-        )}
-        {pro && upcoming && left !== null && left <= 0 && (
-          <p className="mt-4 text-center text-sm font-bold text-white/90">ستنطلق المباراة خلال لحظات…</p>
-        )}
 
         {/* صفوف التفاصيل: شرائح شفافة على نفس الخلفية */}
         <dl className="mt-6 grid grid-cols-2 gap-2 text-xs sm:mt-8 sm:grid-cols-4 sm:text-sm">
